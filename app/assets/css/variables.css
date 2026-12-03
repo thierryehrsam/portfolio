@@ -47,9 +47,23 @@
 
   --gallery-card-width: 48vw;
   --gallery-card-ratio: 16 / 10;
-  --gallery-gap: 48px;
+  --gallery-gap: 18px;
   --gallery-radius: 12px;
-  --gallery-perspective: 1200px;
+
+  /* Perspective */
+  --gallery-scale-loss: 0.2;
+  --gallery-min-height: 0.62;
+
+  /* Movement */
+  --gallery-wheel-speed: 1.35;
+  --gallery-drag-speed: 1.75;
+  --gallery-smoothing: 100;
+  --gallery-inertia: 480;
+
+  /* Snapping */
+  --gallery-snap-delay: 240;
+  --gallery-snap-smoothing: 180;
+  --gallery-wheel-step: 1;
 
   /* =========================
      ANIMATION
@@ -81,7 +95,9 @@
   --z-loader: 1000;
 }
 
-/* Mobile adjustments */
+/* =========================
+   MOBILE VARIABLES
+   ========================= */
 
 @media (max-width: 767px) {
   :root {
@@ -93,6 +109,10 @@
     --font-size-nav: 16px;
 
     --gallery-card-width: 100%;
-    --gallery-gap: 24px;
+    --gallery-card-ratio: 16 / 10;
+    --gallery-gap: 12px;
+    --gallery-radius: 12px;
+
+    --mobile-header-radius: 18px;
   }
 }

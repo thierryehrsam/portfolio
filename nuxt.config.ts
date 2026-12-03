@@ -1,5 +1,20 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  compatibilityDate: '2025-07-15',
-  devtools: { enabled: true }
-})
+  compatibilityDate: "2025-07-15",
+  devtools: { enabled: false },
+  css: ["~/assets/css/main.css"],
+  app: {
+    head: {
+      title: "Thierry Ehrsam",
+      htmlAttrs: {
+        lang: "de-CH",
+      },
+      meta: [
+        {
+          name: "description",
+          content: "Portfolio von Thierry Ehrsam.",
+        },
+      ],
+    },
+  },
+});

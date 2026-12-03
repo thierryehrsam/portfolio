@@ -1,0 +1,98 @@
+:root {
+  /* =========================
+     COLORS
+     ========================= */
+
+  --color-dark: #181818;
+  --color-light: #eeedf3;
+  --color-muted: #a0a0a0;
+
+  --color-background: var(--color-dark);
+  --color-text: var(--color-light);
+
+  /* =========================
+     TYPOGRAPHY
+     ========================= */
+
+  --font-body: "Satoshi", Arial, sans-serif;
+  --font-display: "Clash Display", Arial, sans-serif;
+
+  --font-size-body: 16px;
+  --font-size-nav: 18px;
+  --font-size-logo: 32px;
+  --font-size-project-list: clamp(28px, 4vw, 80px);
+  --font-size-heading: clamp(36px, 5vw, 100px);
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* =========================
+     LAYOUT
+     ========================= */
+
+  --page-padding: clamp(20px, 3vw, 64px);
+  --nav-height: 100px;
+  --footer-height: 80px;
+  --content-max-width: 1400px;
+
+  --radius-small: 6px;
+  --radius-medium: 12px;
+  --radius-large: 24px;
+
+  /* =========================
+     GALLERY
+     ========================= */
+
+  --gallery-card-width: 48vw;
+  --gallery-card-ratio: 16 / 10;
+  --gallery-gap: 48px;
+  --gallery-radius: 12px;
+  --gallery-perspective: 1200px;
+
+  /* =========================
+     ANIMATION
+     ========================= */
+
+  --duration-fast: 180ms;
+  --duration-normal: 400ms;
+  --duration-slow: 800ms;
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* =========================
+     GLASS
+     ========================= */
+
+  --glass-blur: 20px;
+  --glass-background: rgba(24, 24, 24, 0.25);
+  --glass-border: rgba(255, 255, 255, 0.12);
+
+  /* =========================
+     LAYERS
+     ========================= */
+
+  --z-content: 1;
+  --z-navigation: 100;
+  --z-preview: 200;
+  --z-transition: 500;
+  --z-loader: 1000;
+}
+
+/* Mobile adjustments */
+
+@media (max-width: 767px) {
+  :root {
+    --page-padding: 20px;
+    --nav-height: 70px;
+    --footer-height: 80px;
+
+    --font-size-logo: 26px;
+    --font-size-nav: 16px;
+
+    --gallery-card-width: 100%;
+    --gallery-gap: 24px;
+  }
+}

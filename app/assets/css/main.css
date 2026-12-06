@@ -128,3 +128,17 @@ video {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================
+   PROJECT SCROLLBAR
+   ========================= */
+
+@media (min-width: 1200px) {
+  html:has(.project-page) {
+    scrollbar-width: none;
+  }
+
+  html:has(.project-page)::-webkit-scrollbar {
+    display: none;
+  }
+}

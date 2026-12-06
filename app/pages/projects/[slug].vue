@@ -1,86 +1,567 @@
 <script setup lang="ts">
 import { projects } from "~/data/projects";
 
+/* =========================
+   PROJECT DATA
+   ========================= */
+
 const route = useRoute();
 
-const project = computed(() =>
-  projects.find((item) => item.slug === route.params.slug),
-);
+const project = computed(() => {
+  const result = projects.find((item) => item.slug === route.params.slug);
 
-if (!project.value) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: "Project not found",
-  });
+  if (!result) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: "Project not found",
+    });
+  }
+
+  return result;
+});
+
+/* =========================
+   HERO CONFIGURATION
+   ========================= */
+
+const hero = ref<HTMLElement | null>(null);
+const page = ref<HTMLElement | null>(null);
+
+const isDarkHero = computed(() => project.value.heroTextColor === "dark");
+
+const heroStyle = computed(() => ({
+  "--project-hero-shade": String(
+    project.value.heroOverlay ?? (isDarkHero.value ? 0 : 0.65),
+  ),
+
+  "--project-hero-image-position": project.value.heroImagePosition ?? "center",
+}));
+
+/* =========================
+   NAVIGATION COLOR
+   ========================= */
+
+const headerOverHero = ref(true);
+
+function updateHeader() {
+  if (!hero.value) return;
+
+  const styles = getComputedStyle(hero.value);
+  const rect = hero.value.getBoundingClientRect();
+
+  const navHeight = parseFloat(styles.getPropertyValue("--nav-height")) || 100;
+
+  headerOverHero.value = rect.bottom > navHeight;
+
+  // Parallax effect
+  const strength = parseFloat(
+    styles.getPropertyValue("--project-parallax-strength"),
+  );
+
+  const parallaxStrength = Number.isFinite(strength) ? strength : 0.25;
+
+  const scrollDistance = Math.max(0, Math.min(-rect.top, rect.height));
+
+  hero.value.style.setProperty(
+    "--project-parallax-offset",
+    `${scrollDistance * parallaxStrength}px`,
+  );
 }
+
+onMounted(() => {
+  updateHeader();
+
+  window.addEventListener("scroll", updateHeader, {
+    passive: true,
+  });
+
+  window.addEventListener("resize", updateHeader);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("scroll", updateHeader);
+  window.removeEventListener("resize", updateHeader);
+});
 </script>
 
 <template>
-  <main v-if="project" class="project-page">
-    <ProjectThumbnail
-      class="hero-image"
-      :src="project.hero || project.thumbnail"
-      :placeholder="project.placeholder"
+  <main id="project-page" ref="page" class="project-page" :style="heroStyle">
+    <!-- Navigation -->
+
+    <SiteHeader
+      mode="back"
+      class="project-header"
+      :class="{
+        'is-dark-hero': isDarkHero && headerOverHero,
+      }"
     />
 
-    <header class="project-header">
-      <NuxtLink to="/" aria-label="Zur Startseite">
-        <SiteWordmark />
-      </NuxtLink>
+    <!-- Fullscreen hero -->
 
-      <NuxtLink to="/">Back</NuxtLink>
-    </header>
+    <section
+      ref="hero"
+      class="project-hero"
+      :class="{ 'is-dark-hero': isDarkHero }"
+    >
+      <div class="project-hero-image">
+        <ProjectThumbnail
+          :src="project.hero || project.thumbnail"
+          :placeholder="project.placeholder"
+        />
+      </div>
 
-    <div class="project-title">
-      <h1>{{ project.title }}</h1>
-      <p>{{ project.description }}</p>
-    </div>
+      <div class="project-hero-overlay"></div>
+
+      <!-- Project information -->
+
+      <div class="project-hero-content">
+        <h1 class="project-title">
+          {{ project.title }}
+        </h1>
+
+        <!-- Project metadata -->
+
+        <div class="project-metadata">
+          <span v-if="project.roles.length" class="project-pill">
+            {{ project.roles.join(" / ") }}
+          </span>
+
+          <span v-if="project.year" class="project-pill">
+            {{ project.year }}
+          </span>
+
+          <a
+            v-if="project.link"
+            :href="project.link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project-external-link"
+            aria-label="Projekt in neuem Tab öffnen"
+            title="Zum Projekt"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 13L13 3M3 3H13V13"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+        </div>
+
+        <p v-if="project.description" class="project-description">
+          {{ project.description }}
+        </p>
+      </div>
+
+      <!-- Scroll indicator -->
+
+      <a
+        v-if="project.content.length"
+        href="#project-content"
+        class="scroll-down"
+      >
+        <span>Scroll down</span>
+
+        <svg
+          width="16"
+          height="20"
+          viewBox="0 0 16 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M8 1V18M2 12L8 18L14 12"
+            stroke="currentColor"
+            stroke-width="1.5"
+          />
+        </svg>
+      </a>
+    </section>
+
+    <!-- Project media -->
+
+    <section
+      v-if="project.content.length"
+      id="project-content"
+      class="project-content"
+    >
+      <div
+        v-for="(block, index) in project.content"
+        :id="`project-media-${index}`"
+        :key="`${project.slug}-${index}`"
+        class="project-media-block"
+      >
+        <ProjectMediaBlock :block="block" />
+      </div>
+    </section>
+    <ProjectMinimap
+      v-if="project.content.length"
+      :key="project.slug"
+      :project="project"
+      :page="page"
+    />
   </main>
 </template>
 
 <style scoped>
+/* =========================
+   BASE
+   ========================= */
+
 .project-page {
-  position: relative;
+  width: 100%;
   min-height: 100dvh;
 
-  display: grid;
-  place-items: center;
+  background: var(--color-dark);
+  color: var(--color-light);
 }
 
-.hero-image {
-  position: absolute;
-  inset: 0;
-}
+/* =========================
+   FIXED NAVIGATION
+   ========================= */
 
-.project-header {
+.project-page > .project-header {
   position: fixed;
 
   top: 0;
   left: 0;
-  right: 0;
 
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  width: 100%;
 
-  height: var(--nav-height);
-  padding-inline: var(--page-padding);
+  background: var(--glass-background);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
 
   z-index: var(--z-navigation);
+
+  transition:
+    color var(--duration-fast) var(--ease-smooth),
+    background var(--duration-normal) var(--ease-smooth);
+}
+
+/* =========================
+   FULLSCREEN HERO
+   ========================= */
+
+.project-hero {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+
+  width: 100%;
+  min-height: 100dvh;
+
+  padding: calc(var(--nav-height) + 24px) var(--page-padding)
+    var(--project-hero-bottom-padding);
+
+  gap: 32px;
+}
+
+.project-hero-image {
+  position: absolute;
+  inset: 0;
+
+  z-index: -2;
+}
+
+.project-hero-image :deep(img) {
+  object-position: var(--project-hero-image-position);
+}
+
+.project-hero-overlay {
+  position: absolute;
+  inset: 0;
+
+  background: var(--project-hero-overlay);
+
+  z-index: -1;
+}
+
+/* =========================
+   PROJECT INFORMATION
+   ========================= */
+
+.project-hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: var(--project-hero-content-gap);
+
+  width: 100%;
 }
 
 .project-title {
-  position: relative;
+  font-family: var(--font-display);
+  font-size: var(--project-title-size);
+  font-weight: var(--font-weight-medium);
 
-  padding: var(--page-padding);
-  text-align: center;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+
+  overflow-wrap: anywhere;
 }
 
-h1 {
-  font-size: var(--font-size-heading);
+.project-description {
+  width: 100%;
+  max-width: var(--project-description-width);
+
+  font-size: var(--project-description-size);
+  line-height: 1.5;
 }
 
-p {
-  margin-top: 16px;
+/* =========================
+   PROJECT METADATA
+   ========================= */
+
+.project-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: var(--project-pill-gap);
+}
+
+.project-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: var(--project-pill-padding);
+
+  background: color-mix(
+    in srgb,
+    currentColor var(--project-pill-background-opacity),
+    transparent
+  );
+
+  backdrop-filter: blur(var(--project-pill-blur));
+  -webkit-backdrop-filter: blur(var(--project-pill-blur));
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      currentColor var(--project-pill-border-opacity),
+      transparent
+    );
+
+  border-radius: var(--project-pill-radius);
+
+  font-size: var(--project-pill-font-size);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+/* =========================
+   EXTERNAL PROJECT LINK
+   ========================= */
+
+.project-external-link {
+  display: grid;
+  place-items: center;
+
+  width: var(--project-link-size);
+  height: var(--project-link-size);
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: var(--color-light);
+  color: var(--color-dark);
+
+  transition:
+    opacity var(--duration-fast) var(--ease-smooth),
+    transform var(--duration-fast) var(--ease-smooth);
+}
+
+/* =========================
+   SCROLL INDICATOR
+   ========================= */
+
+.scroll-down {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+
+  gap: 8px;
+
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+
+  transition: opacity var(--duration-fast) var(--ease-smooth);
+}
+
+@media (hover: hover) {
+  .project-external-link:hover {
+    opacity: var(--nav-hover-opacity);
+    transform: translateY(-2px);
+  }
+
+  .scroll-down:hover {
+    opacity: var(--nav-hover-opacity);
+  }
+}
+
+/* =========================
+   LIGHT HERO / DARK TEXT
+   ========================= */
+
+@media (min-width: 768px) {
+  .project-hero.is-dark-hero {
+    color: var(--color-dark);
+    --color-text: var(--color-dark);
+  }
+
+  .project-page > .project-header.is-dark-hero {
+    color: var(--color-dark);
+    --color-text: var(--color-dark);
+
+    background: rgba(238, 237, 243, 0.25);
+  }
+
+  .project-hero.is-dark-hero .project-external-link {
+    background: var(--color-dark);
+    color: var(--color-light);
+  }
+}
+
+/* =========================
+   CENTERED PROJECT CONTENT
+   ========================= */
+
+.project-content {
+  --side-space: var(--page-padding);
+
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--project-media-gap);
+
+  width: min(70vw, calc(100% - var(--side-space) - var(--side-space)));
+
+  max-width: var(--project-media-max-width);
+
+  margin-inline: auto;
+
+  padding-block: var(--project-media-gap);
+
+  scroll-margin-top: var(--nav-height);
+}
+
+.project-media-block {
+  width: 100%;
+  min-width: 0;
+
+  scroll-margin-top: calc(var(--nav-height) + var(--project-media-gap));
+}
+
+/* =========================
+   DESKTOP MINIMAP SPACE
+   ========================= */
+
+@media (min-width: 1200px) {
+  .project-content {
+    --side-space: calc(
+      var(--page-padding) + var(--project-minimap-width) +
+        var(--project-minimap-gap)
+    );
+  }
+}
+
+/* =========================
+   HERO PARALLAX
+   ========================= */
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .project-hero {
+    overflow: hidden;
+  }
+
+  .project-hero-image {
+    transform: translate3d(0, var(--project-parallax-offset, 0px), 0);
+
+    will-change: transform;
+  }
+}
+
+/* =========================
+   MOBILE
+   ========================= */
+
+@media (max-width: 767px) {
+  .project-page > .project-header {
+    border-radius: 0 0 var(--mobile-header-radius) var(--mobile-header-radius);
+  }
+
+  .project-hero {
+    min-height: 0;
+
+    padding: calc(var(--nav-height) + 12px) 0 0;
+
+    gap: 20px;
+  }
+
+  .project-hero-content {
+    order: 0;
+
+    padding-inline: var(--page-padding);
+  }
+
+  .project-title {
+    line-height: 1.05;
+  }
+
+  .project-hero-image {
+    order: 1;
+
+    position: relative;
+    inset: auto;
+
+    z-index: auto;
+
+    width: calc(100% - var(--project-mobile-media-inset) * 2);
+
+    aspect-ratio: var(--project-mobile-hero-ratio);
+
+    margin-inline: auto;
+
+    overflow: hidden;
+    border-radius: var(--project-media-radius);
+  }
+
+  .project-hero-overlay,
+  .scroll-down {
+    display: none;
+  }
+
+  .project-content {
+    width: calc(100% - var(--project-mobile-media-inset) * 2);
+
+    max-width: none;
+
+    padding-top: var(--project-media-gap);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-header,
+  .project-external-link,
+  .scroll-down {
+    transition: none;
+  }
 }
 </style>

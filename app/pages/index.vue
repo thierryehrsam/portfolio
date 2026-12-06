@@ -9,7 +9,7 @@ const view = useState<"gallery" | "list">("portfolio-view", () => "gallery");
     <div class="home-content">
       <GalleryView v-show="view === 'gallery'" />
 
-      <ProjectList v-show="view === 'list'" />
+      <ProjectList v-show="view === 'list'" :active="view === 'list'" />
     </div>
 
     <footer class="home-footer">

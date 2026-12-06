@@ -75,6 +75,14 @@
   --list-font-weight: 500;
   --list-line-height: 1.15;
 
+  /* Thumbnail preview */
+  --list-preview-width: clamp(150px, 17.5vw, 295px);
+  --list-preview-ratio: 16 / 10;
+  --list-preview-radius: 12px;
+  --list-preview-smoothing: 90;
+  --list-preview-duration: 220ms;
+  --list-preview-hide-delay: 180;
+
   /* =========================
    NAVIGATION
    ========================= */

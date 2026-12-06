@@ -66,6 +66,24 @@
   --gallery-wheel-step: 1;
 
   /* =========================
+   PROJECT LIST
+   ========================= */
+
+  --list-column-gap: 32px;
+  --list-row-gap: 12px;
+  --list-max-width: 1200px;
+  --list-font-weight: 500;
+  --list-line-height: 1.15;
+
+  /* =========================
+   NAVIGATION
+   ========================= */
+
+  --nav-hover-opacity: 0.65;
+  --switch-radius: 50px;
+  --switch-padding: 5px;
+  --switch-active-background: rgba(255, 255, 255, 0.12);
+  /* =========================
      ANIMATION
      ========================= */
 

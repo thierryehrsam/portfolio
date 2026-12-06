@@ -189,27 +189,38 @@ onBeforeUnmount(() => {
         @pointerenter="onProjectEnter(project, $event)"
         @pointerleave="onProjectLeave"
       >
-        {{ project.title }}
+        <span class="project-title-base">
+          {{ project.title }}
+        </span>
+
+        <span class="project-title-overlay" aria-hidden="true">
+          {{ project.title }}
+        </span>
       </NuxtLink>
     </div>
 
     <!-- Mouse-following thumbnail -->
-
     <div
       class="list-preview"
       :class="{ 'is-visible': hoveredProject !== null }"
       :style="{
         transform: `translate3d(${mouseX}px, ${mouseY}px, 0)
-          translate(-50%, -50%)`,
+      translate(-50%, -50%)`,
       }"
       aria-hidden="true"
     >
-      <ProjectThumbnail
-        v-if="previewProject"
-        :key="previewProject.slug"
-        :src="previewProject.thumbnail"
-        :placeholder="previewProject.placeholder"
-      />
+      <Transition name="preview-image">
+        <div
+          v-if="previewProject"
+          :key="previewProject.slug"
+          class="list-preview-image"
+        >
+          <ProjectThumbnail
+            :src="previewProject.thumbnail"
+            :placeholder="previewProject.placeholder"
+          />
+        </div>
+      </Transition>
     </div>
   </section>
 </template>
@@ -256,7 +267,6 @@ onBeforeUnmount(() => {
 
 .project-link {
   position: relative;
-  z-index: 1;
 
   font-family: var(--font-display);
   font-size: var(--font-size-project-list);
@@ -266,8 +276,27 @@ onBeforeUnmount(() => {
   letter-spacing: -0.03em;
 }
 
-.project-link.is-hovered {
+.project-title-base {
+  position: relative;
+  z-index: 1;
+
+  display: block;
+}
+
+.project-title-overlay {
+  position: absolute;
+  inset: 0;
+
   z-index: 3;
+
+  pointer-events: none;
+  opacity: 0;
+
+  transition: opacity var(--list-text-hover-duration) ease-in-out;
+}
+
+.project-link.is-hovered .project-title-overlay {
+  opacity: 1;
 }
 
 /* =========================
@@ -289,7 +318,6 @@ onBeforeUnmount(() => {
   overflow: hidden;
 
   pointer-events: none;
-
   opacity: 0;
 
   transition: opacity var(--list-preview-duration) var(--ease-smooth);
@@ -298,7 +326,33 @@ onBeforeUnmount(() => {
 }
 
 .list-preview.is-visible {
-  opacity: 1;
+  opacity: var(--list-preview-opacity);
+}
+
+.list-preview-image {
+  position: absolute;
+  inset: 0;
+}
+
+/* =========================
+   THUMBNAIL CROSSFADE
+   ========================= */
+
+.preview-image-enter-active {
+  z-index: 1;
+
+  transition: opacity var(--list-preview-image-duration) ease-in-out;
+}
+
+.preview-image-leave-active {
+  z-index: 0;
+
+  transition: opacity 1ms linear var(--list-preview-image-duration);
+}
+
+.preview-image-enter-from,
+.preview-image-leave-to {
+  opacity: 0;
 }
 
 /* =========================
@@ -331,7 +385,10 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .list-preview {
+  .list-preview,
+  .project-title-overlay,
+  .preview-image-enter-active,
+  .preview-image-leave-active {
     transition: none;
   }
 }

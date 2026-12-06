@@ -76,12 +76,18 @@
   --list-line-height: 1.15;
 
   /* Thumbnail preview */
+  /* Thumbnail preview */
   --list-preview-width: clamp(150px, 17.5vw, 295px);
   --list-preview-ratio: 16 / 10;
   --list-preview-radius: 12px;
   --list-preview-smoothing: 90;
   --list-preview-duration: 220ms;
-  --list-preview-hide-delay: 180;
+  --list-preview-hide-delay: 200;
+  --list-preview-opacity: 0.95;
+
+  /* Hover transitions */
+  --list-text-hover-duration: 300ms;
+  --list-preview-image-duration: 300ms;
 
   /* =========================
    NAVIGATION

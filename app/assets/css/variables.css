@@ -10,6 +10,10 @@
   --color-background: var(--color-dark);
   --color-text: var(--color-light);
 
+  /* Text selection */
+  --selection-background: var(--color-light);
+  --selection-text: var(--color-dark);
+
   /* =========================
      TYPOGRAPHY
      ========================= */
@@ -175,6 +179,36 @@
   --z-preview: 200;
   --z-transition: 500;
   --z-loader: 1000;
+
+  /* =========================
+   ABOUT PAGE
+   ========================= */
+
+  --about-background: var(--color-light);
+  --about-text-color: var(--color-dark);
+
+  --about-title-size: clamp(36px, 3.2vw, 60px);
+  --about-description-size: 16px;
+  --about-description-width: 380px;
+  --about-description-line-height: 1.45;
+
+  --about-roles-size: 16px;
+  --about-roles-opacity: 0.85;
+
+  --about-portrait-size: clamp(220px, 25vw, 350px);
+  --about-portrait-position: center;
+  --about-portrait-background: #d1cdd4;
+
+  --about-column-gap: clamp(24px, 3vw, 48px);
+  --about-content-gap: 12px;
+  --about-paragraph-gap: 20px;
+
+  --about-social-size: 26px;
+  --about-social-gap: 10px;
+  --about-social-hover-opacity: 0.6;
+
+  --about-youtube-scale: 1.1;
+  --about-linkedin-scale: 0.85;
 }
 
 /* =========================

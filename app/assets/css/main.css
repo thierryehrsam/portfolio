@@ -97,9 +97,21 @@ video {
   outline-offset: 5px;
 }
 
+/* =========================
+   TEXT SELECTION
+   ========================= */
+
 ::selection {
-  background: var(--color-light);
-  color: var(--color-dark);
+  background-color: var(--selection-background);
+  color: var(--selection-text);
+  text-shadow: none;
+}
+
+@media (forced-colors: active) {
+  ::selection {
+    background-color: Highlight;
+    color: HighlightText;
+  }
 }
 
 /* =========================

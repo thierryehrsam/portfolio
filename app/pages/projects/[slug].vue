@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { projects } from "~/data/projects";
+import { getSelectionColors } from "~/utils/selectionColor";
 
 /* =========================
    PROJECT DATA
@@ -36,6 +37,46 @@ const heroStyle = computed(() => ({
 
   "--project-hero-image-position": project.value.heroImagePosition ?? "center",
 }));
+
+/* =========================
+   PROJECT SELECTION COLOR
+   ========================= */
+
+const selectionStyle = ref<Record<string, string>>({});
+
+watch(
+  () => project.value.hero || project.value.thumbnail,
+
+  async (src, _previousSrc, onCleanup) => {
+    if (!import.meta.client) return;
+
+    selectionStyle.value = {};
+
+    if (!src) return;
+
+    let cancelled = false;
+
+    onCleanup(() => {
+      cancelled = true;
+    });
+
+    try {
+      const colors = await getSelectionColors(src);
+
+      if (!colors || cancelled) return;
+
+      selectionStyle.value = {
+        "--selection-background": colors.background,
+        "--selection-text": colors.text,
+      };
+    } catch {
+      // Keep the default selection colors
+      // if the image cannot be analyzed.
+    }
+  },
+
+  { immediate: true },
+);
 
 /* =========================
    NAVIGATION COLOR
@@ -85,7 +126,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main id="project-page" ref="page" class="project-page" :style="heroStyle">
+  <main
+    id="project-page"
+    ref="page"
+    class="project-page"
+    :style="[heroStyle, selectionStyle]"
+  >
     <!-- Navigation -->
 
     <SiteHeader

@@ -2,7 +2,7 @@
   <div class="wordmark">
     <span class="wordmark-desktop">
       Thierry<br />
-      Ehrsam.
+      Ehrsam
     </span>
 
     <span class="wordmark-mobile">TE</span>

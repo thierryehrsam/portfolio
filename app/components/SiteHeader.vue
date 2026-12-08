@@ -7,6 +7,18 @@ withDefaults(
     mode: "home",
   },
 );
+
+const router = useRouter();
+
+function goBack() {
+  const previousPage = window.history.state?.back;
+
+  if (previousPage) {
+    router.back();
+  } else {
+    router.replace("/");
+  }
+}
 </script>
 
 <template>
@@ -21,7 +33,14 @@ withDefaults(
       About
     </NuxtLink>
 
-    <NuxtLink v-else to="/" class="nav-link"> Back </NuxtLink>
+    <button
+      v-if="mode === 'back'"
+      type="button"
+      class="nav-link"
+      @click="goBack"
+    >
+      Back
+    </button>
   </header>
 </template>
 

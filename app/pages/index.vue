@@ -4,21 +4,16 @@ const view = useState<"gallery" | "list">("portfolio-view", () => "gallery");
 
 <template>
   <main class="home">
-    <SiteHeader class="home-header" />
-
+    <SiteHeader class="home-header glass-header-mobile" />
     <div class="home-content">
       <GalleryView v-show="view === 'gallery'" />
 
       <ProjectList v-show="view === 'list'" :active="view === 'list'" />
     </div>
 
-    <footer class="home-footer">
+    <SiteFooter home class="home-footer">
       <ViewSwitch v-model="view" />
-
-      <div class="copyright">
-        © {{ new Date().getFullYear() }} Thierry Ehrsam
-      </div>
-    </footer>
+    </SiteFooter>
   </main>
 </template>
 
@@ -52,31 +47,6 @@ const view = useState<"gallery" | "list">("portfolio-view", () => "gallery");
 }
 
 /* =========================
-   FOOTER
-   ========================= */
-
-.home-footer {
-  position: relative;
-
-  display: flex;
-  align-items: center;
-
-  padding-inline: var(--page-padding);
-
-  z-index: var(--z-navigation);
-}
-
-.copyright {
-  position: absolute;
-
-  left: 50%;
-  transform: translateX(-50%);
-
-  font-size: 12px;
-  color: var(--color-muted);
-}
-
-/* =========================
    MOBILE
    ========================= */
 
@@ -93,23 +63,11 @@ const view = useState<"gallery" | "list">("portfolio-view", () => "gallery");
 
     border-radius: 0 0 var(--mobile-header-radius) var(--mobile-header-radius);
 
-    background: var(--glass-background);
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
+    background: transparent;
   }
 
   .home-content {
     grid-area: 1 / 1;
-  }
-
-  .home-footer {
-    grid-area: 2 / 1;
-
-    justify-content: center;
-  }
-
-  .copyright {
-    display: none;
   }
 }
 </style>

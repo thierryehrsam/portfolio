@@ -123,6 +123,19 @@ onBeforeUnmount(() => {
   window.removeEventListener("scroll", updateHeader);
   window.removeEventListener("resize", updateHeader);
 });
+
+function scrollToContent() {
+  const content = document.getElementById("project-content");
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+
+  content?.scrollIntoView({
+    behavior: reducedMotion ? "instant" : "smooth",
+    block: "start",
+  });
+}
 </script>
 
 <template>
@@ -136,10 +149,8 @@ onBeforeUnmount(() => {
 
     <SiteHeader
       mode="back"
-      class="project-header"
-      :class="{
-        'is-dark-hero': isDarkHero && headerOverHero,
-      }"
+      class="project-header glass-header"
+      :class="{ 'is-dark-hero': isDarkHero && headerOverHero }"
     />
 
     <!-- Fullscreen hero -->
@@ -214,6 +225,7 @@ onBeforeUnmount(() => {
         v-if="project.content.length"
         href="#project-content"
         class="scroll-down"
+        @click.prevent="scrollToContent"
       >
         <span>Scroll down</span>
 
@@ -255,6 +267,7 @@ onBeforeUnmount(() => {
       :project="project"
       :page="page"
     />
+    <SiteFooter />
   </main>
 </template>
 
@@ -283,15 +296,11 @@ onBeforeUnmount(() => {
 
   width: 100%;
 
-  background: var(--glass-background);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+  background: transparent;
 
   z-index: var(--z-navigation);
 
-  transition:
-    color var(--duration-fast) var(--ease-smooth),
-    background var(--duration-normal) var(--ease-smooth);
+  transition: color var(--duration-fast) var(--ease-smooth);
 }
 
 /* =========================
@@ -475,8 +484,6 @@ onBeforeUnmount(() => {
   .project-page > .project-header.is-dark-hero {
     color: var(--color-dark);
     --color-text: var(--color-dark);
-
-    background: rgba(238, 237, 243, 0.25);
   }
 
   .project-hero.is-dark-hero .project-external-link {
@@ -484,7 +491,6 @@ onBeforeUnmount(() => {
     color: var(--color-light);
   }
 }
-
 /* =========================
    CENTERED PROJECT CONTENT
    ========================= */

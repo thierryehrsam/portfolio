@@ -8,8 +8,7 @@ const portraitFailed = ref(false);
   <main class="about-page">
     <!-- NAVIGATION -->
 
-    <SiteHeader mode="back" class="about-header" />
-
+    <SiteHeader mode="back" class="about-header glass-header" />
     <!-- ABOUT CONTENT -->
 
     <section class="about-layout">
@@ -103,6 +102,7 @@ const portraitFailed = ref(false);
         </p>
       </div>
     </section>
+    <SiteFooter />
   </main>
 </template>
 
@@ -124,6 +124,9 @@ const portraitFailed = ref(false);
 
   --selection-background: var(--about-text-color);
   --selection-text: var(--about-background);
+
+  display: flex;
+  flex-direction: column;
 }
 
 /* =========================
@@ -131,7 +134,7 @@ const portraitFailed = ref(false);
    ========================= */
 
 .about-page > .about-header {
-  position: absolute;
+  position: fixed;
 
   top: 0;
   left: 0;
@@ -139,6 +142,7 @@ const portraitFailed = ref(false);
   width: 100%;
 
   color: var(--about-text-color);
+  background: transparent;
 
   z-index: var(--z-navigation);
 }
@@ -162,11 +166,12 @@ const portraitFailed = ref(false);
   width: 100%;
   max-width: var(--content-max-width);
 
-  min-height: 100dvh;
-
+  min-height: 0;
+  flex: 1 0 auto;
   margin-inline: auto;
 
-  padding: calc(var(--nav-height) + 16px) var(--page-padding);
+  padding: calc(var(--nav-height) + 16px) var(--page-padding)
+    max(16px, calc(var(--nav-height) + 16px - var(--footer-secondary-height)));
 }
 
 /* =========================

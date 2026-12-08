@@ -113,14 +113,12 @@ function measureLayout() {
 
   pageTop = contentRect.top + window.scrollY - navHeight;
 
-  pageHeight.value = contentRect.height;
-
+  pageHeight.value = pageRect.bottom - contentRect.top;
   viewportHeight.value = document.documentElement.clientHeight - navHeight;
 
   // Scale media area to minimap size.
 
-  const naturalHeight = contentRect.height * (availableWidth / pageRect.width);
-
+  const naturalHeight = pageHeight.value * (availableWidth / pageRect.width);
   mapHeight.value = Math.min(availableHeight, naturalHeight);
 
   const newTiles: MinimapTile[] = [];
@@ -142,13 +140,12 @@ function measureLayout() {
       label,
       isVideo,
 
-      top: ((rect.top - contentRect.top) / contentRect.height) * 100,
-
+      top: ((rect.top - contentRect.top) / pageHeight.value) * 100,
       left: ((rect.left - pageRect.left) / pageRect.width) * 100,
 
       width: (rect.width / pageRect.width) * 100,
 
-      height: (rect.height / contentRect.height) * 100,
+      height: (rect.height / pageHeight.value) * 100,
     });
   }
 

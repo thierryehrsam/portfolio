@@ -245,6 +245,81 @@
 }
 
 /* =========================
+   CONTACT
+   ========================= */
+
+:root {
+  /* Navigation */
+  --nav-link-gap: clamp(16px, 2vw, 32px);
+
+  /* Colors */
+  --contact-background: var(--about-background);
+  --contact-text-color: var(--about-text-color);
+  --contact-error-color: #ffb4ad;
+  --contact-error-duration: 350ms;
+  --contact-label-glow: 0 0 1px rgba(255, 255, 255, 0.6);
+
+  --contact-form-background: color-mix(
+    in srgb,
+    var(--color-dark) 85%,
+    var(--color-light)
+  );
+
+  --contact-form-text: var(--color-light);
+
+  --contact-form-muted: color-mix(
+    in srgb,
+    var(--contact-form-text) 70%,
+    var(--contact-form-background)
+  );
+
+  --contact-field-border: color-mix(
+    in srgb,
+    var(--contact-form-text) 50%,
+    transparent
+  );
+
+  /* Layout */
+  --contact-form-width: clamp(360px, 42vw, 660px);
+  --contact-column-gap: clamp(24px, 3.3vw, 52px);
+
+  --contact-form-padding: clamp(24px, 2.4vw, 38px);
+  --contact-form-radius: var(--radius-large);
+
+  --contact-content-gap: 12px;
+  --contact-field-gap: 16px;
+  --contact-message-height: 128px;
+
+  /* Typography */
+  --contact-heading-size: clamp(34px, 3vw, 52px);
+  --contact-field-size: clamp(16px, 1.25vw, 20px);
+  --contact-label-size: 14px;
+  --contact-button-size: clamp(18px, 1.6vw, 24px);
+
+  /* Button */
+  --contact-button-radius: var(--radius-medium);
+  --contact-button-padding: 12px 18px;
+
+  /* Mouse parallax */
+  --contact-form-shift: 3px;
+  --contact-side-shift: 1.5px;
+  --contact-motion-duration: 420ms;
+}
+
+/* Contact: tablet and mobile */
+
+@media (max-width: 959px) {
+  :root {
+    --contact-form-width: 620px;
+    --contact-column-gap: 28px;
+    --contact-form-padding: clamp(20px, 5vw, 32px);
+
+    --contact-heading-size: clamp(36px, 8vw, 48px);
+    --contact-message-height: 110px;
+  }
+}
+
+/* =========================
    MOBILE VARIABLES
    ========================= */
 

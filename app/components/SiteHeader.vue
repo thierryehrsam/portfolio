@@ -29,9 +29,11 @@ function goBack() {
       <SiteWordmark />
     </NuxtLink>
 
-    <NuxtLink v-if="mode === 'home'" to="/about" class="nav-link">
-      About
-    </NuxtLink>
+    <nav v-if="mode === 'home'" class="site-nav" aria-label="Hauptnavigation">
+      <NuxtLink to="/about" class="nav-link"> About </NuxtLink>
+
+      <NuxtLink to="/contact" class="nav-link"> Contact </NuxtLink>
+    </nav>
 
     <button
       v-if="mode === 'back'"
@@ -66,6 +68,13 @@ function goBack() {
   font-weight: var(--font-weight-medium);
 
   transition: opacity var(--duration-fast) var(--ease-smooth);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+
+  gap: var(--nav-link-gap);
 }
 
 @media (hover: hover) {

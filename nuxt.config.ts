@@ -3,6 +3,13 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: false },
   css: ["~/assets/css/main.css"],
+  runtimeConfig: {
+    smtpHost: "mail.infomaniak.com",
+    smtpPort: 587,
+    smtpUser: "",
+    smtpPassword: "",
+    contactRecipient: "",
+  },
   app: {
     head: {
       title: "Thierry Ehrsam",

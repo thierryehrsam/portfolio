@@ -260,6 +260,9 @@
   /* Colors */
   --contact-background: var(--about-background);
   --contact-text-color: var(--about-text-color);
+  --contact-success-color: #b6e5cc;
+  --contact-loading-opacity: 0.8;
+  --contact-spinner-duration: 800ms;
   --contact-error-color: #ffb4ad;
   --contact-error-duration: 350ms;
   --contact-label-glow: 0 0 1px rgba(255, 255, 255, 0.6);

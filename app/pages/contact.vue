@@ -13,6 +13,8 @@ const form = reactive({
 });
 
 const status = ref("");
+const statusType = ref<"success" | "error" | null>(null);
+const isSubmitting = ref(false);
 
 const fieldNames = ["name", "email", "message"] as const;
 
@@ -51,6 +53,7 @@ function validateField(
 
 function onFormInput(event: Event) {
   status.value = "";
+  statusType.value = null;
 
   const input = event.target;
 
@@ -69,11 +72,19 @@ function onFormInput(event: Event) {
 }
 
 async function submitForm(event: Event) {
+  // Prevent duplicate submissions.
+  if (isSubmitting.value) return;
+
   status.value = "";
+  statusType.value = null;
 
   const formElement = event.currentTarget as HTMLFormElement;
 
   let firstInvalid: HTMLInputElement | HTMLTextAreaElement | null = null;
+
+  /* =========================
+     CLIENT VALIDATION
+     ========================= */
 
   for (const field of fieldNames) {
     const input = formElement.elements.namedItem(field) as
@@ -89,6 +100,7 @@ async function submitForm(event: Event) {
   }
 
   if (firstInvalid) {
+    statusType.value = "error";
     status.value = "Bitte überprüfe die markierten Felder.";
 
     await nextTick();
@@ -98,9 +110,98 @@ async function submitForm(event: Event) {
     return;
   }
 
-  // Backend will be connected later.
-  status.value =
-    "Der Mailversand ist noch nicht eingerichtet. Es wurde keine Nachricht versendet.";
+  /* =========================
+     SEND MESSAGE
+     ========================= */
+
+  isSubmitting.value = true;
+
+  try {
+    const result = await $fetch<{ success: boolean }>("/api/contact", {
+      method: "POST",
+
+      body: {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        message: form.message.trim(),
+        website: form.website,
+      },
+
+      retry: 0,
+    });
+
+    if (!result.success) {
+      throw new Error("Mail delivery could not be confirmed");
+    }
+
+    /* =========================
+       SUCCESS
+       ========================= */
+
+    form.name = "";
+    form.email = "";
+    form.message = "";
+    form.website = "";
+
+    statusType.value = "success";
+
+    status.value = "Danke für deine Nachricht! Ich melde mich bei dir.";
+  } catch (error) {
+    /* =========================
+       SERVER ERRORS
+       ========================= */
+
+    statusType.value = "error";
+
+    const apiError = error as {
+      statusCode?: number;
+      response?: {
+        status?: number;
+      };
+      data?: {
+        data?: {
+          fieldErrors?: Partial<Record<ContactField, string>>;
+        };
+      };
+    };
+
+    const code = apiError.statusCode ?? apiError.response?.status;
+
+    const serverErrors = apiError.data?.data?.fieldErrors;
+
+    if (code === 400 && serverErrors) {
+      for (const field of fieldNames) {
+        const message = serverErrors[field];
+
+        if (typeof message === "string") {
+          errors[field] = message;
+
+          if (!firstInvalid) {
+            firstInvalid = formElement.elements.namedItem(field) as
+              | HTMLInputElement
+              | HTMLTextAreaElement
+              | null;
+          }
+        }
+      }
+
+      status.value = "Bitte überprüfe die markierten Felder.";
+    } else if (code === 429) {
+      status.value =
+        "Zu viele Anfragen. Bitte versuche es später erneut oder schreib mir direkt per E-Mail.";
+    } else {
+      status.value =
+        "Der Versand konnte nicht bestätigt werden. Bitte versuche es später erneut oder schreib mir direkt per E-Mail.";
+    }
+  } finally {
+    isSubmitting.value = false;
+  }
+
+  if (firstInvalid) {
+    await nextTick();
+
+    firstInvalid.focus();
+  }
 }
 
 /* =========================
@@ -164,6 +265,7 @@ useHead({
               autocomplete="name"
               placeholder="Wie heisst du?"
               maxlength="120"
+              :readonly="isSubmitting"
               :aria-invalid="Boolean(errors.name)"
               :aria-describedby="errors.name ? 'contact-name-error' : undefined"
               required
@@ -191,6 +293,7 @@ useHead({
               autocomplete="email"
               placeholder="name@example.com"
               maxlength="254"
+              :readonly="isSubmitting"
               :aria-invalid="Boolean(errors.email)"
               :aria-describedby="
                 errors.email ? 'contact-email-error' : undefined
@@ -218,6 +321,7 @@ useHead({
               name="message"
               placeholder="Erzähl mir von deiner Idee …"
               maxlength="5000"
+              :readonly="isSubmitting"
               :aria-invalid="Boolean(errors.message)"
               :aria-describedby="
                 errors.message ? 'contact-message-error' : undefined
@@ -252,8 +356,28 @@ useHead({
           <!-- SUBMIT -->
 
           <div class="contact-actions">
-            <button type="submit" class="contact-submit">
-              Nachricht senden
+            <button
+              type="submit"
+              class="contact-submit"
+              :disabled="isSubmitting"
+              :aria-busy="isSubmitting"
+            >
+              <span
+                class="contact-submit-label"
+                :class="{ 'is-hidden': isSubmitting }"
+                :aria-hidden="isSubmitting"
+              >
+                Nachricht senden
+              </span>
+
+              <span
+                class="contact-submit-label"
+                :class="{ 'is-hidden': !isSubmitting }"
+                :aria-hidden="!isSubmitting"
+              >
+                <span class="contact-spinner" aria-hidden="true"></span>
+                Wird gesendet
+              </span>
             </button>
 
             <p class="contact-privacy">
@@ -266,8 +390,29 @@ useHead({
                 class="contact-error-collapse contact-status-collapse"
                 aria-hidden="true"
               >
-                <p class="contact-status">
-                  <span>{{ status }}</span>
+                <p
+                  class="contact-status"
+                  :class="{
+                    'is-success': statusType === 'success',
+                    'is-error': statusType === 'error',
+                  }"
+                >
+                  <span>
+                    <svg
+                      v-if="statusType === 'success'"
+                      class="contact-status-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="m8 12 3 3 5-6" />
+                    </svg>
+
+                    {{ status }}
+                  </span>
                 </p>
               </div>
             </Transition>
@@ -277,7 +422,7 @@ useHead({
               role="status"
               aria-live="polite"
             >
-              {{ status }}
+              {{ isSubmitting ? "Nachricht wird gesendet." : status }}
             </p>
           </div>
         </form>
@@ -659,10 +804,60 @@ useHead({
   line-height: 1.2;
   letter-spacing: -0.02em;
 
+  display: inline-grid;
+  place-items: center;
+
   transition:
     transform var(--duration-normal) var(--ease-smooth),
     background var(--duration-normal) var(--ease-smooth),
     box-shadow var(--duration-normal) var(--ease-smooth);
+}
+
+.contact-submit-label {
+  grid-area: 1 / 1;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  transition: opacity var(--duration-fast) var(--ease-smooth);
+}
+
+.contact-submit-label.is-hidden {
+  opacity: 0;
+}
+
+.contact-submit:disabled {
+  cursor: wait;
+
+  opacity: var(--contact-loading-opacity);
+
+  transform: none;
+  box-shadow: none;
+}
+
+.contact-spinner {
+  display: block;
+
+  width: 0.8em;
+  height: 0.8em;
+
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+
+  border-radius: 50%;
+}
+
+.contact-submit:disabled .contact-spinner {
+  animation: contact-spin var(--contact-spinner-duration) linear infinite;
+}
+
+@keyframes contact-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (hover: hover) {
@@ -703,6 +898,25 @@ useHead({
 .contact-privacy a {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.contact-status.is-success {
+  color: var(--contact-success-color);
+}
+
+.contact-status.is-error {
+  color: var(--contact-error-color);
+}
+
+.contact-status-icon {
+  display: inline-block;
+
+  width: 1.1em;
+  height: 1.1em;
+
+  margin-right: 4px;
+
+  vertical-align: -0.2em;
 }
 
 /* =========================
@@ -809,6 +1023,14 @@ useHead({
 
   .contact-error-enter-active,
   .contact-error-leave-active {
+    transition: none;
+  }
+
+  .contact-submit:disabled .contact-spinner {
+    animation: none;
+  }
+
+  .contact-submit-label {
     transition: none;
   }
 }

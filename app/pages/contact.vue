@@ -107,30 +107,7 @@ async function submitForm(event: Event) {
    MOUSE PARALLAX
    ========================= */
 
-const page = ref<HTMLElement | null>(null);
-
-function onPointerMove(event: PointerEvent) {
-  if (!page.value || event.pointerType !== "mouse") return;
-
-  if (
-    !window.matchMedia(
-      "(min-width: 960px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
-    ).matches
-  ) {
-    return;
-  }
-
-  const x = (event.clientX / window.innerWidth) * 2 - 1;
-  const y = (event.clientY / window.innerHeight) * 2 - 1;
-
-  page.value.style.setProperty("--contact-mouse-x", String(x));
-  page.value.style.setProperty("--contact-mouse-y", String(y));
-}
-
-function resetParallax() {
-  page.value?.style.setProperty("--contact-mouse-x", "0");
-  page.value?.style.setProperty("--contact-mouse-y", "0");
-}
+const { page, onPointerMove, resetParallax } = useMouseParallax("contact");
 
 useHead({
   title: "Contact – Thierry Ehrsam",

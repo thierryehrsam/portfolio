@@ -2,10 +2,17 @@
 import { about } from "~/data/about";
 
 const portraitFailed = ref(false);
+
+const { page, onPointerMove, resetParallax } = useMouseParallax("about");
 </script>
 
 <template>
-  <main class="about-page">
+  <main
+    ref="page"
+    class="about-page"
+    @pointermove="onPointerMove"
+    @pointerleave="resetParallax"
+  >
     <!-- NAVIGATION -->
 
     <SiteHeader mode="back" class="about-header glass-header" />
@@ -225,6 +232,41 @@ const portraitFailed = ref(false);
 
   text-align: left;
   overflow-wrap: anywhere;
+}
+
+/* =========================
+   MOUSE PARALLAX
+   ========================= */
+
+@media (min-width: 960px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .about-portrait {
+    transform: translate3d(
+      calc(var(--about-mouse-x, 0) * var(--about-portrait-shift)),
+      calc(var(--about-mouse-y, 0) * var(--about-portrait-shift)),
+      0
+    );
+  }
+
+  .about-intro,
+  .about-description {
+    transform: translate3d(
+      calc(var(--about-mouse-x, 0) * var(--about-side-shift)),
+      calc(var(--about-mouse-y, 0) * var(--about-side-shift)),
+      0
+    );
+  }
+
+  .about-portrait,
+  .about-intro,
+  .about-description {
+    transition: transform var(--about-motion-duration) var(--ease-smooth);
+  }
+
+  .about-layout:focus-within .about-portrait,
+  .about-layout:focus-within .about-intro,
+  .about-layout:focus-within .about-description {
+    transform: none;
+  }
 }
 
 /* =========================

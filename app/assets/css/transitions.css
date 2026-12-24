@@ -1,0 +1,126 @@
+/* =========================
+   PAGE TRANSITION GEOMETRY
+   ========================= */
+
+html[data-page-transition] {
+  /* Distance to the furthest screen corner */
+
+  --transition-reach: hypot(
+    max(
+      var(--page-transition-x, 50vw),
+      calc(100vw - var(--page-transition-x, 50vw))
+    ),
+    max(
+      var(--page-transition-y, 50vh),
+      calc(100dvh - var(--page-transition-y, 50vh))
+    )
+  );
+
+  /* Small organic shape */
+
+  --transition-start-clip: inset(
+    calc(var(--page-transition-y, 50vh) - var(--page-transition-start-size))
+      calc(
+        100% - var(--page-transition-x, 50vw) -
+          var(--page-transition-start-size)
+      )
+      calc(
+        100% - var(--page-transition-y, 50vh) -
+          var(--page-transition-start-size)
+      )
+      calc(var(--page-transition-x, 50vw) - var(--page-transition-start-size))
+      round var(--page-transition-radius)
+  );
+
+  /* Expanded organic shape */
+
+  --transition-end-clip: inset(
+    calc(var(--page-transition-y, 50vh) - var(--transition-reach))
+      calc(100% - var(--page-transition-x, 50vw) - var(--transition-reach))
+      calc(100% - var(--page-transition-y, 50vh) - var(--transition-reach))
+      calc(var(--page-transition-x, 50vw) - var(--transition-reach)) round
+      var(--page-transition-radius)
+  );
+
+  scroll-behavior: auto;
+}
+
+/* =========================
+   RESET DEFAULT TRANSITIONS
+   ========================= */
+
+html[data-page-transition]::view-transition-group(root) {
+  animation: none;
+}
+
+html[data-page-transition]::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+html[data-page-transition]::view-transition-old(root),
+html[data-page-transition]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* =========================
+   OPEN PAGE
+   ========================= */
+
+html[data-page-transition="open"]::view-transition-old(root) {
+  z-index: 1;
+}
+
+html[data-page-transition="open"]::view-transition-new(root) {
+  z-index: 2;
+
+  animation: organic-open var(--page-transition-open-duration)
+    var(--page-transition-open-ease) both;
+}
+
+/* =========================
+   CLOSE PAGE
+   ========================= */
+
+html[data-page-transition="close"]::view-transition-new(root) {
+  z-index: 1;
+}
+
+html[data-page-transition="close"]::view-transition-old(root) {
+  z-index: 2;
+
+  animation: organic-close var(--page-transition-close-duration)
+    var(--page-transition-close-ease) both;
+}
+
+@keyframes organic-open {
+  from {
+    clip-path: var(--transition-start-clip);
+  }
+
+  to {
+    clip-path: var(--transition-end-clip);
+  }
+}
+
+@keyframes organic-close {
+  from {
+    clip-path: var(--transition-end-clip);
+  }
+
+  to {
+    clip-path: var(--transition-start-clip);
+  }
+}
+
+/* =========================
+   REDUCED MOTION
+   ========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+}

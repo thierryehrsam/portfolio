@@ -25,7 +25,7 @@ function goBack() {
   <header class="site-header">
     <SiteWordmark v-if="mode === 'home'" />
 
-    <NuxtLink v-else to="/" aria-label="Zur Startseite">
+    <NuxtLink v-else to="/" data-page-back aria-label="Zur Startseite">
       <SiteWordmark />
     </NuxtLink>
 
@@ -39,6 +39,7 @@ function goBack() {
       v-if="mode === 'back'"
       type="button"
       class="nav-link"
+      data-page-back
       @click="goBack"
     >
       Back

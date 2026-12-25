@@ -113,6 +113,11 @@
   --gallery-smoothing: 100;
   --gallery-inertia: 480;
 
+  /* Horizontal predictive scrolling */
+  --gallery-horizontal-speed: 1.35;
+  --gallery-horizontal-wheel-step: 1;
+  --gallery-horizontal-reverse-threshold: 0.03;
+
   /* Snapping */
   --gallery-snap-delay: 240;
   --gallery-snap-smoothing: 180;

@@ -29,6 +29,10 @@ let isSnapping = false;
 let wheelStartPosition = 0;
 let wheelMovement = 0;
 
+let wheelAxis: "horizontal" | "vertical" = "vertical";
+
+let horizontalReverseMovement = 0;
+
 let pointerId: number | null = null;
 let startX = 0;
 let lastX = 0;
@@ -257,25 +261,64 @@ function onWheel(event: WheelEvent) {
 
   event.preventDefault();
 
-  const delta =
-    Math.abs(event.deltaX) > Math.abs(event.deltaY)
-      ? event.deltaX
-      : event.deltaY;
+  const newGesture = snapTimer === null;
+
+  // Keep the scroll axis stable throughout the gesture.
+  if (newGesture) {
+    wheelAxis =
+      Math.abs(event.deltaX) > Math.abs(event.deltaY)
+        ? "horizontal"
+        : "vertical";
+
+    horizontalReverseMovement = 0;
+  }
+
+  const horizontal = wheelAxis === "horizontal";
+
+  // Invert horizontal trackpad direction.
+  const delta = horizontal ? -event.deltaX : event.deltaY;
 
   const multiplier =
     event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
 
-  const speed = readVariable("--gallery-wheel-speed", 1.35);
+  const speed = horizontal
+    ? readVariable("--gallery-horizontal-speed", 1.35)
+    : readVariable("--gallery-wheel-speed", 1.35);
 
-  const movement = (delta * multiplier * speed) / getCardStep();
+  let movement = (delta * multiplier * speed) / getCardStep();
 
   if (movement === 0 || isDragging.value) return;
+
+  // Ignore small accidental horizontal reversals.
+  if (
+    horizontal &&
+    !newGesture &&
+    wheelMovement !== 0 &&
+    Math.sign(movement) !== Math.sign(wheelMovement)
+  ) {
+    horizontalReverseMovement += movement;
+
+    const threshold = readVariable(
+      "--gallery-horizontal-reverse-threshold",
+      0.03,
+    );
+
+    if (Math.abs(horizontalReverseMovement) < threshold) {
+      scheduleSnap();
+      return;
+    }
+
+    movement = horizontalReverseMovement;
+    horizontalReverseMovement = 0;
+  } else {
+    horizontalReverseMovement = 0;
+  }
 
   // Detect a new gesture or change of direction.
   const directionChanged =
     wheelMovement !== 0 && Math.sign(movement) !== Math.sign(wheelMovement);
 
-  if (snapTimer === null || directionChanged) {
+  if (newGesture || directionChanged) {
     wheelStartPosition = Math.round(target);
     wheelMovement = 0;
   }
@@ -285,9 +328,14 @@ function onWheel(event: WheelEvent) {
   const direction = Math.sign(wheelMovement);
   const distance = Math.abs(wheelMovement);
 
-  const step = Math.max(0.1, readVariable("--gallery-wheel-step", 1));
+  const step = Math.max(
+    0.1,
+    horizontal
+      ? readVariable("--gallery-horizontal-wheel-step", 1)
+      : readVariable("--gallery-wheel-step", 1),
+  );
 
-  // Determine the final project position immediately.
+  // Determine the final centered position immediately.
   const projectSteps = Math.max(1, Math.ceil(distance / step - 0.000001));
 
   target = wheelStartPosition + direction * projectSteps;

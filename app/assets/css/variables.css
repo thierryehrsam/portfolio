@@ -260,6 +260,22 @@
 
   --page-transition-open-ease: cubic-bezier(0.45, 0, 0.55, 1);
   --page-transition-close-ease: cubic-bezier(0.65, 0, 0.3, 1);
+
+  /* =========================
+   VIEW SWITCH ANIMATION
+   ========================= */
+
+  --view-switch-duration: 650ms;
+  --view-switch-ease: cubic-bezier(0.45, 0, 0.25, 1);
+  --view-switch-fade-portion: 0.6;
+
+  --view-switch-gallery-scale: 0.15;
+  --view-switch-title-scale: 2;
+
+  --view-switch-distance: 180px;
+  --view-switch-mobile-distance: 90px;
+
+  --view-switch-stagger: 15ms;
 }
 
 /* =========================

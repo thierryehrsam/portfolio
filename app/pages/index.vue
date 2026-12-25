@@ -115,7 +115,24 @@ function createKeyframes(
     "ease-in-out",
   );
 
-  return [...movement, ...fade].sort(
+  const blur = Math.max(0, readVariable("--view-switch-blur", 0));
+
+  const focus =
+    blur > 0
+      ? createTrack(
+          {
+            filter: entering ? `blur(${blur}px)` : "blur(0px)",
+          },
+          {
+            filter: entering ? "blur(0px)" : `blur(${blur}px)`,
+          },
+          fadeStart,
+          fadeEnd,
+          "ease-in-out",
+        )
+      : [];
+
+  return [...movement, ...fade, ...focus].sort(
     (a, b) => Number(a.offset) - Number(b.offset),
   );
 }

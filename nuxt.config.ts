@@ -16,13 +16,25 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: "Thierry Ehrsam",
+
       htmlAttrs: {
         lang: "de-CH",
       },
+
       meta: [
         {
           name: "description",
           content: "Portfolio von Thierry Ehrsam.",
+        },
+      ],
+
+      link: [
+        {
+          rel: "preload",
+          href: "/fonts/ClashDisplay-Variable.woff2",
+          as: "font",
+          type: "font/woff2",
+          crossorigin: "anonymous",
         },
       ],
     },

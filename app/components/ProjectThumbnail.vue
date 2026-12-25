@@ -2,6 +2,8 @@
 const props = defineProps<{
   src?: string;
   placeholder: string;
+  loading?: "eager" | "lazy";
+  fetchPriority?: "high" | "low" | "auto";
 }>();
 
 const failed = ref(false);
@@ -23,6 +25,8 @@ watch(
     <img
       v-if="src && !failed"
       :src="src"
+      :loading="loading ?? 'eager'"
+      :fetchpriority="fetchPriority ?? 'auto'"
       alt=""
       draggable="false"
       @error="failed = true"

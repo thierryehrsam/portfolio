@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readCssNumber } from "~/utils/readCssNumber";
 type View = "gallery" | "list";
 
 type MotionPose = {
@@ -26,13 +27,7 @@ let disposed = false;
    ========================= */
 
 function readVariable(name: string, fallback: number) {
-  if (!galleryLayer.value) return fallback;
-
-  const value = parseFloat(
-    getComputedStyle(galleryLayer.value).getPropertyValue(name),
-  );
-
-  return Number.isFinite(value) ? value : fallback;
+  return readCssNumber(galleryLayer.value, name, fallback);
 }
 
 /* =========================

@@ -46,6 +46,55 @@
   --radius-large: 24px;
 
   /* =========================
+   INITIAL LOADER
+   ========================= */
+
+  --loader-background: var(--color-dark);
+  --loader-text: var(--color-light);
+
+  --loader-logo-size: clamp(42px, 6vw, 90px);
+
+  /* Loading indicator */
+  --loader-line-width: 100px;
+  --loader-line-height: 2px;
+  --loader-line-opacity: 0.2;
+  --loader-line-duration: 1000ms;
+
+  /* Loading behaviour */
+  --loader-show-delay: 250ms;
+  --loader-max-wait: 3000ms;
+  --loader-min-display: 300ms;
+  --loader-failsafe: 6000ms;
+
+  /* Reveal */
+  --loader-reveal-duration: 950ms;
+  --loader-quick-duration: 180ms;
+
+  --loader-ease: cubic-bezier(0.45, 0, 0.25, 1);
+
+  /* Gallery arrival */
+  --loader-gallery-start: 140ms;
+
+  --loader-center-scale: 1.38;
+  --loader-center-distance: -72px;
+
+  --loader-gallery-scale: 0.9;
+  --loader-gallery-spread: 0;
+
+  --loader-card-stagger: 20ms;
+
+  /* Movement curves */
+  --loader-center-ease: cubic-bezier(0.32, 0.65, 0.25, 1);
+  --loader-gallery-ease: cubic-bezier(0.38, 0.15, 0.22, 1);
+
+  /* Mobile reveal */
+  --loader-mobile-distance: 18px;
+
+  /* Navigation reveal */
+  --loader-header-delay: 180ms;
+  --loader-footer-delay: 230ms;
+
+  /* =========================
      GALLERY
      ========================= */
 
@@ -79,7 +128,6 @@
   --list-font-weight: 500;
   --list-line-height: 1.15;
 
-  /* Thumbnail preview */
   /* Thumbnail preview */
   --list-preview-width: clamp(150px, 17.5vw, 295px);
   --list-preview-ratio: 16 / 10;
@@ -146,7 +194,7 @@
   /* =========================
    NAVIGATION
    ========================= */
-
+  --nav-link-gap: clamp(16px, 2vw, 32px);
   --nav-hover-opacity: 0.65;
   --switch-radius: 50px;
   --switch-padding: 5px;
@@ -284,9 +332,6 @@
    ========================= */
 
 :root {
-  /* Navigation */
-  --nav-link-gap: clamp(16px, 2vw, 32px);
-
   /* Colors */
   --contact-background: var(--about-background);
   --contact-text-color: var(--about-text-color);
@@ -375,6 +420,10 @@
     --gallery-radius: 12px;
 
     --mobile-header-radius: 18px;
+
+    /* Mobile intro */
+    --loader-reveal-duration: 600ms;
+    --loader-gallery-start: 160ms;
 
     /* Project detail */
     --project-title-size: clamp(36px, 9vw, 64px);

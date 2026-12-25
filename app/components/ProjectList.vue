@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { projects } from "~/data/projects";
+import { readCssNumber } from "~/utils/readCssNumber";
 
 /* =========================
    STATE
@@ -45,11 +46,7 @@ function clearHideTimer() {
    ========================= */
 
 function readVariable(name: string, fallback: number) {
-  if (!list.value) return fallback;
-
-  const value = parseFloat(getComputedStyle(list.value).getPropertyValue(name));
-
-  return Number.isFinite(value) ? value : fallback;
+  return readCssNumber(list.value, name, fallback);
 }
 
 /* =========================

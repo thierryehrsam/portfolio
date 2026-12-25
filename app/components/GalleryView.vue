@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { projects } from "~/data/projects";
+import { readCssNumber } from "~/utils/readCssNumber";
 
 /* =========================
    STATE
@@ -90,6 +91,7 @@ const slots = computed(() => {
       style: {
         "--offset": offset,
         "--warp": getWarp(offset),
+        "--intro-distance": Math.min(distance, 2),
 
         zIndex: Math.round(1000 - distance * 100),
 
@@ -104,21 +106,17 @@ const slots = computed(() => {
    ========================= */
 
 function readVariable(name: string, fallback: number) {
-  if (!stage.value) return fallback;
-
-  const value = parseFloat(
-    getComputedStyle(stage.value).getPropertyValue(name),
-  );
-
-  return Number.isFinite(value) ? value : fallback;
+  return readCssNumber(stage.value, name, fallback);
 }
 
 function measureGallery() {
   const card = stage.value?.querySelector<HTMLElement>(".gallery-card");
 
-  const width = card?.getBoundingClientRect().width;
+  if (!card || !card.offsetWidth) return;
 
-  if (!width) return;
+  const width = parseFloat(getComputedStyle(card).width);
+
+  if (!Number.isFinite(width) || width <= 0) return;
 
   geometry.value = {
     width,
@@ -128,8 +126,7 @@ function measureGallery() {
 }
 
 function getCardStep() {
-  const gap = readVariable("--gallery-gap", 32);
-
+  const gap = readVariable("--gallery-gap", 18);
   return geometry.value.width + gap;
 }
 
@@ -144,7 +141,7 @@ function animate(time: number) {
   const smoothing = Math.max(
     1,
     isSnapping
-      ? readVariable("--gallery-snap-smoothing", 200)
+      ? readVariable("--gallery-snap-smoothing", 180)
       : readVariable("--gallery-smoothing", 100),
   );
   const difference = target - position.value;
@@ -177,8 +174,50 @@ function startAnimation() {
 function moveBy(amount: number) {
   if (projects.length < 2) return;
 
-  target += amount;
+  clearSnapTimer();
+  wheelMovement = 0;
+
+  isSnapping = true;
+
+  target = Math.round(target) + amount;
+
   startAnimation();
+}
+
+function onKeyDown(event: KeyboardEvent) {
+  if (!desktopQuery?.matches) return;
+  if (!stage.value) return;
+
+  // Ignore keyboard navigation while the gallery is inactive.
+  if (stage.value.closest("[inert]")) return;
+
+  if (
+    event.defaultPrevented ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.shiftKey
+  ) {
+    return;
+  }
+
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+    return;
+  }
+
+  // Do not interfere with editable elements.
+  if (
+    event.target instanceof Element &&
+    event.target.closest("input, textarea, select, [contenteditable]")
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+
+  if (event.repeat) return;
+
+  moveBy(event.key === "ArrowLeft" ? -1 : 1);
 }
 
 function clearSnapTimer() {
@@ -226,7 +265,7 @@ function onWheel(event: WheelEvent) {
   const multiplier =
     event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
 
-  const speed = readVariable("--gallery-wheel-speed", 1.55);
+  const speed = readVariable("--gallery-wheel-speed", 1.35);
 
   const movement = (delta * multiplier * speed) / getCardStep();
 
@@ -304,7 +343,7 @@ function onPointerMove(event: PointerEvent) {
   const delta = lastX - event.clientX;
   const elapsed = Math.max(now - lastMove, 1);
 
-  const speed = readVariable("--gallery-drag-speed", 1);
+  const speed = readVariable("--gallery-drag-speed", 1.75);
 
   const movement = (delta * speed) / getCardStep();
 
@@ -325,8 +364,7 @@ function finishDrag(withInertia: boolean) {
       !reducedMotion?.matches &&
       performance.now() - lastMove < 100
     ) {
-      const inertia = readVariable("--gallery-inertia", 180);
-
+      const inertia = readVariable("--gallery-inertia", 480);
       const momentum = Math.max(-1.5, Math.min(1.5, velocity * inertia));
 
       target += momentum;
@@ -380,6 +418,7 @@ function guardClick(event: MouseEvent) {
    ========================= */
 
 onMounted(() => {
+  window.addEventListener("keydown", onKeyDown);
   measureGallery();
 
   resizeObserver = new ResizeObserver(measureGallery);
@@ -402,6 +441,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeyDown);
   clearSnapTimer();
   resizeObserver?.disconnect();
   savedPosition.value = position.value;
@@ -432,8 +472,6 @@ onBeforeUnmount(() => {
       @pointerdown="onPointerDown"
       @click.capture="guardClick"
       @dragstart.prevent
-      @keydown.left.prevent="moveBy(-1)"
-      @keydown.right.prevent="moveBy(1)"
     >
       <NuxtLink
         v-for="slot in slots"
@@ -444,6 +482,7 @@ onBeforeUnmount(() => {
         :tabindex="slot.distance < 1.6 ? 0 : -1"
         :class="{
           'is-distant': slot.distance >= 2.8,
+          'is-intro-center': slot.distance < 0.5,
         }"
         class="gallery-card"
         :prefetch="false"
@@ -453,6 +492,8 @@ onBeforeUnmount(() => {
           <ProjectThumbnail
             :src="slot.project.thumbnail"
             :placeholder="slot.project.placeholder"
+            :loading="slot.distance < 2.8 ? 'eager' : 'lazy'"
+            :fetch-priority="slot.distance < 0.5 ? 'high' : 'auto'"
           />
         </div>
       </NuxtLink>
@@ -462,7 +503,7 @@ onBeforeUnmount(() => {
 
     <div class="mobile-gallery">
       <NuxtLink
-        v-for="project in projects"
+        v-for="(project, index) in projects"
         :key="project.slug"
         :to="`/projects/${project.slug}`"
         :aria-label="project.title"
@@ -472,6 +513,8 @@ onBeforeUnmount(() => {
         <ProjectThumbnail
           :src="project.thumbnail"
           :placeholder="project.placeholder"
+          :loading="index < 2 ? 'eager' : 'lazy'"
+          :fetch-priority="index === 0 ? 'high' : 'auto'"
         />
       </NuxtLink>
     </div>

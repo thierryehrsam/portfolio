@@ -30,9 +30,9 @@ function goBack() {
     </NuxtLink>
 
     <nav v-if="mode === 'home'" class="site-nav" aria-label="Hauptnavigation">
-      <NuxtLink to="/about" class="nav-link"> About </NuxtLink>
-
       <NuxtLink to="/contact" class="nav-link"> Contact </NuxtLink>
+
+      <NuxtLink to="/about" class="nav-link"> About </NuxtLink>
     </nav>
 
     <button

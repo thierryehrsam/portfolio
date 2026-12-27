@@ -16,6 +16,7 @@ const project = computed(() => {
     throw createError({
       statusCode: 404,
       statusMessage: "Project not found",
+      fatal: true,
     });
   }
 

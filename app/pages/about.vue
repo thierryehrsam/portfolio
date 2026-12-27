@@ -4,6 +4,13 @@ import { about } from "~/data/about";
 const portraitFailed = ref(false);
 
 const { page, onPointerMove, resetParallax } = useMouseParallax("about");
+
+usePortfolioSeo({
+  title: "About",
+  description:
+    "Über Thierry Ehrsam und seine Arbeit im Bereich Multimedia Production.",
+});
+usePortfolioSchema("profile");
 </script>
 
 <template>

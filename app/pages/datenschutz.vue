@@ -4,6 +4,12 @@ import { legal } from "~/data/legal";
 useSeoMeta({
   title: "Datenschutz – Thierry Ehrsam",
 });
+
+usePortfolioSeo({
+  title: "Datenschutz",
+  description:
+    "Informationen zum Datenschutz auf der Webseite von Thierry Ehrsam.",
+});
 </script>
 
 <template>

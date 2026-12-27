@@ -1,5 +1,22 @@
 <script setup lang="ts">
 import { readCssNumber } from "~/utils/readCssNumber";
+
+/* =========================
+   GLOBAL SEO
+   ========================= */
+
+const config = useRuntimeConfig();
+
+useSeoMeta({
+  robots: () =>
+    String(config.public.siteIndexable) === "true"
+      ? "index, follow"
+      : "noindex, nofollow",
+
+  ogSiteName: "Thierry Ehrsam",
+  ogLocale: "de_CH",
+});
+
 type LoaderPhase = "waiting" | "revealing" | "done";
 
 const INTRO_KEY = "portfolio-intro-seen";

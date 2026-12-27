@@ -12,6 +12,12 @@ export default defineNuxtConfig({
     smtpUser: "",
     smtpPassword: "",
     contactRecipient: "",
+
+    public: {
+      siteUrl: "https://thierryehrsam.ch",
+      siteIndexable: false,
+      siteSocialImage: "",
+    },
   },
   app: {
     head: {
@@ -35,6 +41,17 @@ export default defineNuxtConfig({
           as: "font",
           type: "font/woff2",
           crossorigin: "anonymous",
+        },
+        {
+          rel: "icon",
+          type: "image/png",
+          sizes: "96x96",
+          href: "/favicon.png",
+        },
+        {
+          rel: "apple-touch-icon",
+          sizes: "180x180",
+          href: "/apple-touch-icon.png",
         },
       ],
     },

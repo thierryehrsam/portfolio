@@ -363,6 +363,12 @@ onBeforeUnmount(() => {
   disposed = true;
   clearAnimations();
 });
+
+usePortfolioSeo({
+  description:
+    "Thierry Ehrsam: Multimedia Production, Film und Live Communication.",
+});
+usePortfolioSchema("website");
 </script>
 
 <template>

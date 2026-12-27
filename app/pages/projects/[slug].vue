@@ -22,6 +22,14 @@ const project = computed(() => {
   return result;
 });
 
+usePortfolioSeo({
+  title: () => project.value.seoTitle ?? project.value.title,
+
+  description: () => project.value.seoDescription ?? project.value.description,
+
+  image: () => project.value.socialImage,
+});
+
 /* =========================
    HERO CONFIGURATION
    ========================= */

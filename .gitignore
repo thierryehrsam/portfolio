@@ -27,3 +27,5 @@ logs
 /image-sources/
 /public/media/
 /app/generated/image-manifest.json
+/public/favicon.png
+/public/apple-touch-icon.png

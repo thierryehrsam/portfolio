@@ -146,6 +146,14 @@
   --list-text-hover-duration: 300ms;
   --list-preview-image-duration: 300ms;
 
+  /* Mouse parallax */
+  --list-parallax-shift: 1px;
+  --list-parallax-duration: 320ms;
+
+  /* Magnetic attraction */
+  --list-magnet-radius: 110px;
+  --list-magnet-shift: 1px;
+
   /* =========================
    PROJECT DETAIL
    ========================= */

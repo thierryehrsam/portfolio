@@ -18,6 +18,11 @@ const props = withDefaults(
 type Project = (typeof projects)[number];
 
 const list = ref<HTMLElement | null>(null);
+let parallaxQuery: MediaQueryList | null = null;
+let parallaxFrame: number | null = null;
+
+let parallaxPointerX = 0;
+let parallaxPointerY = 0;
 
 const hoveredProject = shallowRef<Project | null>(null);
 const previewProject = shallowRef<Project | null>(null);
@@ -102,6 +107,100 @@ function stopAnimation() {
 }
 
 /* =========================
+   TITLE PARALLAX
+   ========================= */
+
+function updateParallax() {
+  parallaxFrame = null;
+
+  const element = list.value;
+
+  if (!props.active || !element) return;
+  if (!parallaxQuery?.matches) return;
+
+  const x = (parallaxPointerX / window.innerWidth) * 2 - 1;
+  const y = (parallaxPointerY / window.innerHeight) * 2 - 1;
+
+  const radius = Math.max(1, readVariable("--list-magnet-radius", 140));
+
+  const maxShift = Math.max(0, readVariable("--list-magnet-shift", 3));
+
+  // Read all title positions before updating styles.
+
+  const titles = Array.from(
+    element.querySelectorAll<HTMLElement>(".project-link"),
+  ).map((link) => ({
+    link,
+    rect: link.getBoundingClientRect(),
+  }));
+
+  /* Global movement */
+
+  element.style.setProperty("--list-parallax-x", String(x));
+  element.style.setProperty("--list-parallax-y", String(y));
+
+  /* Local magnetic attraction */
+
+  for (const { link, rect } of titles) {
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const dx = parallaxPointerX - centerX;
+    const dy = parallaxPointerY - centerY;
+
+    const distance = Math.hypot(dx, dy);
+
+    const proximity = Math.hypot(
+      Math.max(rect.left - parallaxPointerX, 0, parallaxPointerX - rect.right),
+      Math.max(rect.top - parallaxPointerY, 0, parallaxPointerY - rect.bottom),
+    );
+
+    const influence = Math.max(0, 1 - proximity / radius) ** 2;
+
+    const shift = Math.min(distance, maxShift) * influence;
+
+    const magnetX = distance > 0 ? (dx / distance) * shift : 0;
+
+    const magnetY = distance > 0 ? (dy / distance) * shift : 0;
+
+    link.style.setProperty("--list-magnet-x", `${magnetX}px`);
+    link.style.setProperty("--list-magnet-y", `${magnetY}px`);
+  }
+}
+
+function onParallaxMove(event: PointerEvent) {
+  if (!props.active || !list.value) return;
+  if (event.pointerType !== "mouse") return;
+  if (!parallaxQuery?.matches) return;
+
+  parallaxPointerX = event.clientX;
+  parallaxPointerY = event.clientY;
+
+  if (parallaxFrame === null) {
+    parallaxFrame = requestAnimationFrame(updateParallax);
+  }
+}
+
+function resetParallax() {
+  if (parallaxFrame !== null) {
+    cancelAnimationFrame(parallaxFrame);
+    parallaxFrame = null;
+  }
+
+  const element = list.value;
+
+  if (!element) return;
+
+  element.style.setProperty("--list-parallax-x", "0");
+  element.style.setProperty("--list-parallax-y", "0");
+
+  element.querySelectorAll<HTMLElement>(".project-link").forEach((link) => {
+    link.style.removeProperty("--list-magnet-x");
+    link.style.removeProperty("--list-magnet-y");
+  });
+}
+
+/* =========================
    HOVER INTERACTION
    ========================= */
 
@@ -151,10 +250,19 @@ function onProjectLeave() {
   }, delay);
 }
 
+onMounted(() => {
+  parallaxQuery = window.matchMedia(
+    "(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+  );
+
+  parallaxQuery.addEventListener("change", resetParallax);
+});
+
 watch(
   () => props.active,
   (active) => {
     if (!active) {
+      resetParallax();
       clearHideTimer();
 
       hoveredProject.value = null;
@@ -168,11 +276,20 @@ watch(
 onBeforeUnmount(() => {
   clearHideTimer();
   stopAnimation();
+  resetParallax();
+
+  parallaxQuery?.removeEventListener("change", resetParallax);
 });
 </script>
 
 <template>
-  <section ref="list" class="project-list" aria-label="Alle Projekte">
+  <section
+    ref="list"
+    class="project-list"
+    aria-label="Alle Projekte"
+    @pointermove="onParallaxMove"
+    @pointerleave="resetParallax"
+  >
     <div class="project-list-inner" @pointermove="onProjectMove">
       <NuxtLink
         v-for="project in projects"
@@ -350,6 +467,42 @@ onBeforeUnmount(() => {
 .preview-image-enter-from,
 .preview-image-leave-to {
   opacity: 0;
+}
+
+/* =========================
+   TITLE PARALLAX
+   ========================= */
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-list {
+    --list-parallax-x: 0;
+    --list-parallax-y: 0;
+  }
+
+  .project-title-base,
+  .project-title-overlay {
+    transform: translate3d(
+      calc(
+        var(--list-parallax-x) * var(--list-parallax-shift) +
+          var(--list-magnet-x, 0px)
+      ),
+      calc(
+        var(--list-parallax-y) * var(--list-parallax-shift) +
+          var(--list-magnet-y, 0px)
+      ),
+      0
+    );
+  }
+
+  .project-title-base {
+    transition: transform var(--list-parallax-duration) var(--ease-smooth);
+  }
+
+  .project-title-overlay {
+    transition:
+      opacity var(--list-text-hover-duration) ease-in-out,
+      transform var(--list-parallax-duration) var(--ease-smooth);
+  }
 }
 
 /* =========================

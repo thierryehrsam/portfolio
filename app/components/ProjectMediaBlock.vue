@@ -8,6 +8,9 @@ defineProps<{
 const emit = defineEmits<{
   error: [];
 }>();
+
+const mediaSizes =
+  "(max-width: 767px) calc(100vw - 28px), (min-width: 1429px) 1000px, 70vw";
 </script>
 
 <template>
@@ -20,7 +23,7 @@ const emit = defineEmits<{
       :alt="block.alt || ''"
       :width="block.width"
       :height="block.height"
-      sizes="(max-width: 767px) calc(100vw - 28px), (min-width: 1429px) 1000px, 70vw"
+      :sizes="mediaSizes"
       loading="lazy"
       mode="natural"
       class="media-image"
@@ -31,6 +34,7 @@ const emit = defineEmits<{
 
     <div v-else-if="block.type === 'youtube'" class="media-youtube">
       <iframe
+        v-if="block.videoId"
         :src="`https://www.youtube-nocookie.com/embed/${block.videoId}`"
         title="YouTube-Video"
         loading="lazy"
@@ -46,7 +50,25 @@ const emit = defineEmits<{
         "
         allowfullscreen
       ></iframe>
+
+      <OptimizedImage
+        v-else-if="block.poster"
+        :src="block.poster"
+        :sizes="mediaSizes"
+        alt=""
+        mode="cover"
+        loading="lazy"
+        @error="emit('error')"
+      />
     </div>
+
+    <!-- LOOP VIDEO -->
+
+    <ProjectLoopVideo
+      v-else-if="block.type === 'loop'"
+      :block="block"
+      @error="emit('error')"
+    />
   </div>
 </template>
 

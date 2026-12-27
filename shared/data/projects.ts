@@ -1,4 +1,16 @@
-// TEMPORÄRE TESTDATEN – nicht als echte Projektinhalte veröffentlichen.
+/* =========================
+   TYPES
+   ========================= */
+
+export type ProjectLoopContent = {
+  type: "loop";
+  src: string;
+  poster: string;
+  width?: number;
+  height?: number;
+  label?: string;
+};
+
 export type ProjectContent =
   | {
       type: "image";
@@ -11,7 +23,8 @@ export type ProjectContent =
       type: "youtube";
       videoId: string;
       poster?: string;
-    };
+    }
+  | ProjectLoopContent;
 
 export interface Project {
   slug: string;
@@ -32,350 +45,232 @@ export interface Project {
   socialImage?: string;
 }
 
+/* =========================
+   PROJECTS
+   ========================= */
+
 export const projects: Project[] = [
   {
     slug: "nachhall",
     title: "Nachhall",
     year: 2026,
-    roles: ["Konzeption", "Produktion", "Postproduktion"],
-    description:
-      "Temporäre Testbeschreibung für Nachhall. Diese Inhalte dienen ausschliesslich zur Überprüfung der Typografie, der Medienabstände und der Scrollnavigation.",
-    thumbnail: "test/teamfoto",
-    hero: "test/teamfoto",
+    roles: ["Regie", "Licht", "Webentwicklung"],
+    description: "",
+    link: "https://nachhall-film.ch/",
+
+    thumbnail: "nachhall/thumbnail",
+    hero: "nachhall/hero",
     placeholder: "linear-gradient(135deg, #162c38, #7ca5a0)",
+
     heroOverlay: 0.65,
     heroTextColor: "light",
     heroImagePosition: "center",
+
+    seoDescription: "",
+    // socialImage: "",
+
     content: [
-      {
-        type: "youtube",
-        videoId: "aqz-KE-bpKQ",
-        poster: "/media/_dummy/nachhall/youtube-poster.svg",
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/nachhall/bild-01.svg",
-        alt: "Testbild 1 – Nachhall",
-        width: 1600,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/nachhall/bild-02.svg",
-        alt: "Testbild 2 – Nachhall",
-        width: 1200,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/nachhall/bild-03.svg",
-        alt: "Testbild 3 – Nachhall",
-        width: 1600,
-        height: 700,
-      },
-    ],
-    link: "https://example.com",
-  },
-  {
-    slug: "wir-sind-curry",
-    title: "Wir sind Curry",
-    year: 2026,
-    roles: ["Konzeption", "Produktion", "Postproduktion"],
-    description:
-      "Temporäre Testbeschreibung für Wir sind Curry. Diese Inhalte dienen ausschliesslich zur Überprüfung der Typografie, der Medienabstände und der Scrollnavigation.",
-    thumbnail: "/media/_dummy/wir-sind-curry/thumbnail.svg",
-    hero: "/media/_dummy/wir-sind-curry/hero.svg",
-    placeholder: "linear-gradient(135deg, #683221, #e9ad63)",
-    heroOverlay: 0,
-    heroTextColor: "dark",
-    heroImagePosition: "center",
-    content: [
-      {
-        type: "image",
-        src: "/media/_dummy/wir-sind-curry/bild-01.svg",
-        alt: "Testbild 1 – Wir sind Curry",
-        width: 1600,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/wir-sind-curry/bild-02.svg",
-        alt: "Testbild 2 – Wir sind Curry",
-        width: 900,
-        height: 1200,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/wir-sind-curry/bild-03.svg",
-        alt: "Testbild 3 – Wir sind Curry",
-        width: 1600,
-        height: 700,
-      },
+      { type: "image", src: "nachhall/bild-01", alt: "" },
+      { type: "image", src: "nachhall/bild-02", alt: "" },
+      { type: "image", src: "nachhall/bild-03", alt: "" },
+      { type: "image", src: "nachhall/bild-04", alt: "" },
+      { type: "image", src: "nachhall/bild-05", alt: "" },
+      { type: "image", src: "nachhall/bild-06", alt: "" },
+      { type: "image", src: "nachhall/bild-07", alt: "" },
+      { type: "image", src: "nachhall/bild-08", alt: "" },
     ],
   },
-  {
-    slug: "baernhunt-2026",
-    title: "Bärnhunt 2026",
-    year: 2026,
-    roles: ["Konzeption", "Produktion", "Postproduktion"],
-    description:
-      "Temporäre Testbeschreibung für Bärnhunt 2026. Diese Inhalte dienen ausschliesslich zur Überprüfung der Typografie, der Medienabstände und der Scrollnavigation.",
-    thumbnail: "/media/_dummy/baernhunt-2026/thumbnail.svg",
-    hero: "/media/_dummy/baernhunt-2026/hero.svg",
-    placeholder: "linear-gradient(135deg, #233d32, #78a18b)",
-    heroOverlay: 0.65,
-    heroTextColor: "light",
-    heroImagePosition: "75% center",
-    content: [
-      {
-        type: "youtube",
-        videoId: "aqz-KE-bpKQ",
-        poster: "/media/_dummy/baernhunt-2026/youtube-poster.svg",
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/baernhunt-2026/bild-01.svg",
-        alt: "Testbild 1 – Bärnhunt 2026",
-        width: 1600,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/baernhunt-2026/bild-02.svg",
-        alt: "Testbild 2 – Bärnhunt 2026",
-        width: 1200,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/baernhunt-2026/bild-03.svg",
-        alt: "Testbild 3 – Bärnhunt 2026",
-        width: 1600,
-        height: 700,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/baernhunt-2026/bild-04.svg",
-        alt: "Testbild 4 – Bärnhunt 2026",
-        width: 1600,
-        height: 1000,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/baernhunt-2026/bild-05.svg",
-        alt: "Testbild 5 – Bärnhunt 2026",
-        width: 1600,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/baernhunt-2026/bild-06.svg",
-        alt: "Testbild 6 – Bärnhunt 2026",
-        width: 1200,
-        height: 900,
-      },
-    ],
-    link: "https://example.com",
-  },
+
   {
     slug: "multimedia-award",
     title: "Multimedia Award",
     year: 2026,
-    roles: ["Konzeption", "Produktion", "Postproduktion"],
-    description:
-      "Temporäre Testbeschreibung für Multimedia Award. Diese Inhalte dienen ausschliesslich zur Überprüfung der Typografie, der Medienabstände und der Scrollnavigation.",
-    thumbnail: "/media/_dummy/multimedia-award/thumbnail.svg",
-    hero: "/media/_dummy/multimedia-award/hero.svg",
+    roles: ["Showplanung", "Produktionsleitung"],
+    description: "",
+    link: "https://www.multimedia-award.ch/",
+
+    thumbnail: "multimedia-award/thumbnail",
+    hero: "multimedia-award/hero",
     placeholder: "linear-gradient(135deg, #241a42, #a67cb4)",
+
     heroOverlay: 0.85,
     heroTextColor: "light",
     heroImagePosition: "center",
+
+    seoDescription: "",
+    // socialImage: "",
+
     content: [
       {
         type: "youtube",
-        videoId: "eRsGyueVLvQ",
-        poster: "/media/_dummy/multimedia-award/youtube-poster.svg",
+        videoId: "9Kf0YDMcO-k",
+        poster: "multimedia-award/thumbnail",
       },
-      {
-        type: "image",
-        src: "/media/_dummy/multimedia-award/bild-01.svg",
-        alt: "Testbild 1 – Multimedia Award",
-        width: 1600,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/multimedia-award/bild-02.svg",
-        alt: "Testbild 2 – Multimedia Award",
-        width: 1200,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/multimedia-award/bild-03.svg",
-        alt: "Testbild 3 – Multimedia Award",
-        width: 1600,
-        height: 700,
-      },
+      { type: "image", src: "multimedia-award/bild-01", alt: "" },
+      { type: "image", src: "multimedia-award/bild-02", alt: "" },
+      { type: "image", src: "multimedia-award/bild-03", alt: "" },
+      { type: "image", src: "multimedia-award/bild-04", alt: "" },
+      { type: "image", src: "multimedia-award/bild-05", alt: "" },
+      { type: "image", src: "multimedia-award/bild-06", alt: "" },
+      { type: "image", src: "multimedia-award/bild-07", alt: "" },
+      { type: "image", src: "multimedia-award/bild-08", alt: "" },
+      { type: "image", src: "multimedia-award/bild-09", alt: "" },
+      { type: "image", src: "multimedia-award/bild-10", alt: "" },
     ],
-    link: "https://example.com",
   },
+
   {
-    slug: "alternate-realities",
-    title: "Alternate Realities",
-    year: 2026,
-    roles: ["Konzeption", "Produktion", "Postproduktion"],
-    description:
-      "Temporäre Testbeschreibung für Alternate Realities. Diese Inhalte dienen ausschliesslich zur Überprüfung der Typografie, der Medienabstände und der Scrollnavigation.",
-    thumbnail: "/media/_dummy/alternate-realities/thumbnail.svg",
-    hero: "/media/_dummy/alternate-realities/hero.svg",
-    placeholder: "linear-gradient(135deg, #dce7e9, #f4e8db)",
+    slug: "wir-sind-curry",
+    title: "Wir sind Curry. Wir sind Berlin.",
+    year: 2025,
+    roles: ["Konzeption", "Realisation"],
+    description: "",
+
+    thumbnail: "wir-sind-curry/thumbnail",
+    hero: "wir-sind-curry/hero",
+    placeholder: "linear-gradient(135deg, #683221, #e9ad63)",
+
     heroOverlay: 0,
     heroTextColor: "dark",
     heroImagePosition: "center",
-    content: [
-      {
-        type: "image",
-        src: "/media/_dummy/alternate-realities/bild-01.svg",
-        alt: "Testbild 1 – Alternate Realities",
-        width: 1600,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/alternate-realities/bild-02.svg",
-        alt: "Testbild 2 – Alternate Realities",
-        width: 900,
-        height: 1200,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/alternate-realities/bild-03.svg",
-        alt: "Testbild 3 – Alternate Realities",
-        width: 1600,
-        height: 700,
-      },
-    ],
-  },
-  {
-    slug: "livestream",
-    title: "Livestream",
-    year: 2026,
-    roles: ["Konzeption", "Produktion", "Postproduktion"],
-    description:
-      "Temporäre Testbeschreibung für Livestream. Diese Inhalte dienen ausschliesslich zur Überprüfung der Typografie, der Medienabstände und der Scrollnavigation.",
-    thumbnail: "/media/_dummy/livestream/thumbnail.svg",
-    hero: "/media/_dummy/livestream/hero.svg",
-    placeholder: "linear-gradient(135deg, #192e4e, #7196c1)",
-    heroOverlay: 0.65,
-    heroTextColor: "light",
-    heroImagePosition: "center",
+
+    seoDescription: "",
+    // socialImage: "",
+
     content: [
       {
         type: "youtube",
-        videoId: "eRsGyueVLvQ",
-        poster: "/media/_dummy/livestream/youtube-poster.svg",
+        videoId: "RFhi1HcEXQ4",
+        poster: "wir-sind-curry/thumbnail",
       },
-      {
-        type: "image",
-        src: "/media/_dummy/livestream/bild-01.svg",
-        alt: "Testbild 1 – Livestream",
-        width: 1600,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/livestream/bild-02.svg",
-        alt: "Testbild 2 – Livestream",
-        width: 1200,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/livestream/bild-03.svg",
-        alt: "Testbild 3 – Livestream",
-        width: 1600,
-        height: 700,
-      },
+      { type: "image", src: "wir-sind-curry/bild-01", alt: "" },
+      { type: "image", src: "wir-sind-curry/bild-02", alt: "" },
+      { type: "image", src: "wir-sind-curry/bild-03", alt: "" },
+      { type: "image", src: "wir-sind-curry/bild-04", alt: "" },
+      { type: "image", src: "wir-sind-curry/bild-05", alt: "" },
     ],
   },
-  {
-    slug: "fractured",
-    title: "Fractured",
-    year: 2026,
-    roles: ["Konzeption", "Produktion", "Postproduktion"],
-    description:
-      "Temporäre Testbeschreibung für Fractured. Diese Inhalte dienen ausschliesslich zur Überprüfung der Typografie, der Medienabstände und der Scrollnavigation.",
-    thumbnail: "/media/_dummy/fractured/thumbnail.svg",
-    hero: "/media/_dummy/fractured/hero.svg",
-    placeholder: "linear-gradient(135deg, #372b34, #c48775)",
-    heroOverlay: 0.65,
-    heroTextColor: "light",
-    heroImagePosition: "center",
-    content: [
-      {
-        type: "image",
-        src: "/media/_dummy/fractured/bild-01.svg",
-        alt: "Testbild 1 – Fractured",
-        width: 1600,
-        height: 900,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/fractured/bild-02.svg",
-        alt: "Testbild 2 – Fractured",
-        width: 900,
-        height: 1200,
-      },
-      {
-        type: "image",
-        src: "/media/_dummy/fractured/bild-03.svg",
-        alt: "Testbild 3 – Fractured",
-        width: 1600,
-        height: 700,
-      },
-    ],
-  },
+
   {
     slug: "baernhunt-2025",
     title: "Bärnhunt 2025",
     year: 2025,
-    roles: ["Konzeption", "Produktion", "Postproduktion"],
-    description:
-      "Temporäre Testbeschreibung für Bärnhunt 2025. Diese Inhalte dienen ausschliesslich zur Überprüfung der Typografie, der Medienabstände und der Scrollnavigation.",
-    thumbnail: "/media/_dummy/baernhunt-2025/thumbnail.svg",
-    hero: "/media/_dummy/baernhunt-2025/hero.svg",
+    roles: ["Konzeption", "Postproduktion"],
+    description: "",
+    link: "https://baernhunt.thierryehrsam.ch/",
+
+    thumbnail: "baernhunt-2025/thumbnail",
+    hero: "baernhunt-2025/hero",
     placeholder: "linear-gradient(135deg, #203e46, #88ad9e)",
+
     heroOverlay: 0.65,
     heroTextColor: "light",
     heroImagePosition: "center",
+
+    seoDescription: "",
+    // socialImage: "",
+
     content: [
       {
         type: "youtube",
-        videoId: "eRsGyueVLvQ",
-        poster: "/media/_dummy/baernhunt-2025/youtube-poster.svg",
+        videoId: "VO-C7UUGyck",
+        poster: "baernhunt-2025/thumbnail",
       },
+      { type: "image", src: "baernhunt-2025/bild-01", alt: "" },
+      { type: "image", src: "baernhunt-2025/bild-02", alt: "" },
+    ],
+  },
+
+  {
+    slug: "livestream",
+    title: "Livestream",
+    year: 2026,
+    roles: ["Regie"],
+    description: "",
+
+    thumbnail: "livestream/thumbnail",
+    hero: "livestream/hero",
+    placeholder: "linear-gradient(135deg, #192e4e, #7196c1)",
+
+    heroOverlay: 0.65,
+    heroTextColor: "light",
+    heroImagePosition: "center",
+
+    seoDescription: "",
+    // socialImage: "",
+
+    content: [
       {
-        type: "image",
-        src: "/media/_dummy/baernhunt-2025/bild-01.svg",
-        alt: "Testbild 1 – Bärnhunt 2025",
-        width: 1600,
-        height: 900,
+        type: "youtube",
+        videoId: "BbwrNj7v0hI",
+        poster: "livestream/thumbnail",
       },
+      { type: "image", src: "livestream/bild-01", alt: "" },
+      { type: "image", src: "livestream/bild-02", alt: "" },
+      { type: "image", src: "livestream/bild-03", alt: "" },
+      { type: "image", src: "livestream/bild-04", alt: "" },
+    ],
+  },
+
+  {
+    slug: "fracture",
+    title: "Fracture",
+    year: 2026,
+    roles: ["Kamera", "Postproduktion"],
+    description: "",
+
+    thumbnail: "fracture/thumbnail",
+    hero: "fracture/hero",
+    placeholder: "linear-gradient(135deg, #372b34, #c48775)",
+
+    heroOverlay: 0.65,
+    heroTextColor: "light",
+    heroImagePosition: "center",
+
+    seoDescription: "",
+    // socialImage: "",
+
+    content: [
       {
-        type: "image",
-        src: "/media/_dummy/baernhunt-2025/bild-02.svg",
-        alt: "Testbild 2 – Bärnhunt 2025",
-        width: 1200,
-        height: 900,
+        type: "youtube",
+        videoId: "",
+        poster: "fracture/fracture",
       },
+      { type: "image", src: "fracture/bild-01", alt: "" },
+      { type: "image", src: "fracture/bild-02", alt: "" },
+      { type: "image", src: "fracture/bild-03", alt: "" },
+    ],
+  },
+
+  {
+    slug: "alternate-realities",
+    title: "Alternate Realities",
+    year: 2025,
+    roles: ["3D-Animation"],
+    description: "",
+
+    thumbnail: "alternate-realities/thumbnail",
+    hero: "alternate-realities/hero",
+    placeholder: "linear-gradient(135deg, #dce7e9, #f4e8db)",
+
+    heroOverlay: 0,
+    heroTextColor: "dark",
+    heroImagePosition: "center",
+
+    seoDescription: "",
+    // socialImage: "",
+
+    content: [
       {
-        type: "image",
-        src: "/media/_dummy/baernhunt-2025/bild-03.svg",
-        alt: "Testbild 3 – Bärnhunt 2025",
-        width: 1600,
-        height: 700,
+        type: "loop",
+        src: "/media/videos/alternate-realities/alternate-realities.mp4",
+        poster: "alternate-realities/hero",
+        label: "3D-Animation – Alternate Realities",
       },
+      { type: "image", src: "alternate-realities/bild-01", alt: "" },
+      { type: "image", src: "alternate-realities/bild-02", alt: "" },
+      { type: "image", src: "alternate-realities/bild-03", alt: "" },
+      { type: "image", src: "alternate-realities/bild-04", alt: "" },
     ],
   },
 ];

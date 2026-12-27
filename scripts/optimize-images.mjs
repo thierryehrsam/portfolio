@@ -134,6 +134,13 @@ async function processImage(folder, file, previousManifest) {
 
   const metadata = await sharp(input).metadata();
 
+  if (
+    metadata.format === "tiff" &&
+    (metadata.depth === "float" || metadata.space === "scrgb")
+  ) {
+    throw new Error(`Unsupported HDR TIFF: ${id}. Please export as SDR sRGB.`);
+  }
+
   if (!metadata.width || !metadata.height) {
     throw new Error(`Invalid image dimensions: ${id}`);
   }

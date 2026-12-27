@@ -168,12 +168,17 @@ function measureLayout() {
       );
     }
 
-    if (block.type === "youtube") {
+    if (block.type === "youtube" || block.type === "loop") {
       const poster =
         getSmallImageSrc(block.poster) ||
         getSmallImageSrc(props.project.thumbnail);
 
-      addTile(element, id, poster, `YouTube-Video ${index + 1}`, true);
+      const label =
+        block.type === "loop"
+          ? block.label || `Animation ${index + 1}`
+          : `YouTube-Video ${index + 1}`;
+
+      addTile(element, id, poster, label, true);
     }
   });
 

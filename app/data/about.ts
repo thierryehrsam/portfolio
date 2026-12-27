@@ -3,7 +3,7 @@ export const about = {
 
   roles: ["Live Communication", "Regie", "Kamera"],
 
-  portrait: "/media/about/portrait.svg",
+  portrait: "about/portrait",
   portraitAlt: "Portrait von Thierry Ehrsam",
 
   description: [

@@ -19,6 +19,10 @@ const geometry = ref({
   minHeight: 0.62,
 });
 
+const mobileGallery = ref<HTMLElement | null>(null);
+
+const savedMobileScroll = useState<number>("gallery-mobile-scroll", () => 0);
+
 let resizeObserver: ResizeObserver | null = null;
 
 let target = position.value;
@@ -461,11 +465,21 @@ function guardClick(event: MouseEvent) {
   savedPosition.value = position.value;
 }
 
+function rememberMobileScroll() {
+  if (mobileGallery.value?.clientHeight) {
+    savedMobileScroll.value = mobileGallery.value.scrollTop;
+  }
+}
+
 /* =========================
    LIFECYCLE
    ========================= */
 
 onMounted(() => {
+  if (mobileGallery.value?.clientHeight) {
+    mobileGallery.value.scrollTop = savedMobileScroll.value;
+  }
+
   window.addEventListener("keydown", onKeyDown);
   measureGallery();
 
@@ -489,6 +503,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  rememberMobileScroll();
   window.removeEventListener("keydown", onKeyDown);
   clearSnapTimer();
   resizeObserver?.disconnect();
@@ -549,7 +564,11 @@ onBeforeUnmount(() => {
 
     <!-- Mobile gallery -->
 
-    <div class="mobile-gallery">
+    <div
+      ref="mobileGallery"
+      class="mobile-gallery"
+      @scroll.passive="rememberMobileScroll"
+    >
       <NuxtLink
         v-for="(project, index) in projects"
         :key="project.slug"

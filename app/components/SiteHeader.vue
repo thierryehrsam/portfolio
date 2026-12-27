@@ -23,10 +23,10 @@ function goBack() {
 
 <template>
   <header class="site-header">
-    <SiteWordmark v-if="mode === 'home'" />
+    <SiteWordmark v-if="mode === 'home'" full-name-mobile />
 
     <NuxtLink v-else to="/" data-page-back aria-label="Zur Startseite">
-      <SiteWordmark />
+      <SiteWordmark full-name-mobile />
     </NuxtLink>
 
     <nav v-if="mode === 'home'" class="site-nav" aria-label="Hauptnavigation">
@@ -81,6 +81,20 @@ function goBack() {
 @media (hover: hover) {
   .nav-link:hover {
     opacity: var(--nav-hover-opacity);
+  }
+}
+
+@media (max-width: 767px) {
+  .site-header {
+    gap: 16px;
+  }
+
+  .site-nav {
+    flex-shrink: 0;
+  }
+
+  .nav-link {
+    white-space: nowrap;
   }
 }
 </style>

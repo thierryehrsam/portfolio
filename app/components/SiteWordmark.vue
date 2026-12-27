@@ -1,3 +1,9 @@
+<script setup lang="ts">
+defineProps<{
+  fullNameMobile?: boolean;
+}>();
+</script>
+
 <template>
   <div class="wordmark">
     <span class="wordmark-desktop">
@@ -5,7 +11,9 @@
       Ehrsam
     </span>
 
-    <span class="wordmark-mobile">TE</span>
+    <span class="wordmark-mobile" :class="{ 'is-full-name': fullNameMobile }">
+      {{ fullNameMobile ? "Thierry Ehrsam" : "TE" }}
+    </span>
   </div>
 </template>
 
@@ -29,6 +37,11 @@
 
   .wordmark-mobile {
     display: inline;
+  }
+
+  .wordmark-mobile.is-full-name {
+    font-size: clamp(16px, 5.5vw, var(--font-size-logo));
+    white-space: nowrap;
   }
 }
 </style>

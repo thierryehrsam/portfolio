@@ -313,13 +313,13 @@
    PAGE TRANSITIONS
    ========================= */
 
-  --page-transition-open-duration: 700ms;
+  --page-transition-open-duration: 800ms;
   --page-transition-close-duration: 500ms;
 
   --page-transition-radius: 100px;
   --page-transition-start-size: 8px;
 
-  --page-transition-open-ease: cubic-bezier(0.45, 0, 0.55, 1);
+  --page-transition-open-ease: cubic-bezier(0.38, 0, 0.25, 1);
   --page-transition-close-ease: cubic-bezier(0.65, 0, 0.3, 1);
 
   /* =========================
@@ -433,6 +433,9 @@
     --gallery-radius: 12px;
 
     --mobile-header-radius: 18px;
+
+    /* Page transitions */
+    --page-transition-open-duration: 700ms;
 
     /* Mobile intro */
     --loader-reveal-duration: 600ms;

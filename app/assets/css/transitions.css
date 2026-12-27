@@ -46,6 +46,21 @@ html[data-page-transition] {
 }
 
 /* =========================
+   OPEN GEOMETRY
+   ========================= */
+
+html[data-page-transition="open"] {
+  --transition-open-start-clip: circle(
+    0px at var(--page-transition-x, 50vw) var(--page-transition-y, 50vh)
+  );
+
+  --transition-open-end-clip: circle(
+    calc(var(--transition-reach) + 2px) at var(--page-transition-x, 50vw)
+      var(--page-transition-y, 50vh)
+  );
+}
+
+/* =========================
    RESET DEFAULT TRANSITIONS
    ========================= */
 
@@ -95,11 +110,11 @@ html[data-page-transition="close"]::view-transition-old(root) {
 
 @keyframes organic-open {
   from {
-    clip-path: var(--transition-start-clip);
+    clip-path: var(--transition-open-start-clip, var(--transition-start-clip));
   }
 
   to {
-    clip-path: var(--transition-end-clip);
+    clip-path: var(--transition-open-end-clip, var(--transition-end-clip));
   }
 }
 

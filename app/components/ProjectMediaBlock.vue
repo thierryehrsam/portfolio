@@ -4,6 +4,10 @@ import type { ProjectContent } from "~/data/projects";
 defineProps<{
   block: ProjectContent;
 }>();
+
+const emit = defineEmits<{
+  error: [];
+}>();
 </script>
 
 <template>
@@ -20,6 +24,7 @@ defineProps<{
       loading="lazy"
       mode="natural"
       class="media-image"
+      @error="emit('error')"
     />
 
     <!-- YOUTUBE -->

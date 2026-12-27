@@ -21,6 +21,7 @@ const props = withDefaults(
 
     loading?: "eager" | "lazy";
     fetchPriority?: "high" | "low" | "auto";
+    fallbackTitle?: string;
   }>(),
   {
     alt: "",
@@ -71,6 +72,8 @@ function markFailed() {
   if (failed.value) return;
 
   failed.value = true;
+  ready.value = false;
+  animateReveal.value = false;
 
   emit("error");
 }
@@ -146,6 +149,7 @@ onMounted(checkCachedImage);
       'is-failed': failed,
       'has-preview': asset?.blurDataUrl,
       'can-fade': animateReveal,
+      'has-fallback-title': !!fallbackTitle,
     }"
     :style="frameStyle"
   >
@@ -180,6 +184,15 @@ onMounted(checkCachedImage);
       @load="onImageLoad"
       @error="onImageError"
     />
+    <!-- Fallback title -->
+
+    <div
+      v-if="failed && fallbackTitle"
+      class="image-fallback-title"
+      aria-hidden="true"
+    >
+      <span>{{ fallbackTitle }}</span>
+    </div>
   </div>
 </template>
 
@@ -259,6 +272,44 @@ onMounted(checkCachedImage);
 
 .is-failed .image-full {
   opacity: 0;
+}
+
+/* =========================
+   ERROR FALLBACK
+   ========================= */
+
+.optimized-image.has-fallback-title {
+  container-type: inline-size;
+}
+
+.image-fallback-title {
+  position: absolute;
+  inset: 0;
+
+  display: grid;
+  place-items: center;
+
+  padding: clamp(12px, 4cqw, 32px);
+
+  background: rgba(24, 24, 24, 0.35);
+  color: var(--color-light);
+
+  text-align: center;
+
+  pointer-events: none;
+}
+
+.image-fallback-title span {
+  max-width: 100%;
+
+  font-family: var(--font-display);
+  font-size: clamp(18px, 7cqw, 60px);
+  font-weight: var(--font-weight-medium);
+
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+
+  overflow-wrap: anywhere;
 }
 
 /* =========================

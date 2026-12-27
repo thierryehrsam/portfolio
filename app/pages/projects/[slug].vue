@@ -23,6 +23,33 @@ const project = computed(() => {
   return result;
 });
 
+/* =========================
+   MEDIA FALLBACK
+   ========================= */
+
+const failedMedia = ref<Set<number>>(new Set());
+
+const visibleMedia = computed(() =>
+  project.value.content
+    .map((block, index) => ({
+      block,
+      index,
+    }))
+    .filter(({ index }) => !failedMedia.value.has(index)),
+);
+
+function hideMediaBlock(index: number) {
+  failedMedia.value.add(index);
+}
+
+watch(
+  () => route.params.slug,
+  () => {
+    failedMedia.value.clear();
+  },
+  { flush: "sync" },
+);
+
 usePortfolioSeo({
   title: () => project.value.seoTitle ?? project.value.title,
 
@@ -253,7 +280,7 @@ function scrollToContent() {
       <!-- Scroll indicator -->
 
       <a
-        v-if="project.content.length"
+        v-if="visibleMedia.length"
         href="#project-content"
         class="scroll-down"
         @click.prevent="scrollToContent"
@@ -278,23 +305,26 @@ function scrollToContent() {
 
     <!-- Project media -->
 
+    <!-- Project media -->
+
     <section
-      v-if="project.content.length"
+      v-if="visibleMedia.length"
       id="project-content"
       class="project-content"
     >
       <div
-        v-for="(block, index) in project.content"
+        v-for="{ block, index } in visibleMedia"
         :id="`project-media-${index}`"
         :key="`${project.slug}-${index}`"
         class="project-media-block"
       >
-        <ProjectMediaBlock :block="block" />
+        <ProjectMediaBlock :block="block" @error="hideMediaBlock(index)" />
       </div>
     </section>
+
     <ProjectMinimap
-      v-if="project.content.length"
-      :key="project.slug"
+      v-if="visibleMedia.length"
+      :key="`${project.slug}-${visibleMedia.length}`"
       :project="project"
       :page="page"
     />

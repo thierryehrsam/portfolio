@@ -555,9 +555,10 @@ onBeforeUnmount(() => {
           <ProjectThumbnail
             :src="slot.project.thumbnail"
             :placeholder="slot.project.placeholder"
+            :fallback-title="slot.project.title"
+            sizes="(max-width: 767px) calc(100vw - 40px), 48vw"
             :loading="slot.distance < 2.8 ? 'eager' : 'lazy'"
             :fetch-priority="slot.distance < 0.5 ? 'high' : 'auto'"
-            sizes="(max-width: 767px) calc(100vw - 40px), 48vw"
           />
         </div>
       </NuxtLink>
@@ -581,9 +582,10 @@ onBeforeUnmount(() => {
         <ProjectThumbnail
           :src="project.thumbnail"
           :placeholder="project.placeholder"
+          :fallback-title="project.title"
+          sizes="(max-width: 767px) calc(100vw - 40px), 48vw"
           :loading="index < 2 ? 'eager' : 'lazy'"
           :fetch-priority="index === 0 ? 'high' : 'auto'"
-          sizes="(max-width: 767px) calc(100vw - 40px), 48vw"
         />
       </NuxtLink>
     </div>

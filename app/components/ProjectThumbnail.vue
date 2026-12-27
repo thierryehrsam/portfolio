@@ -8,6 +8,7 @@ defineProps<{
 
   loading?: "eager" | "lazy";
   fetchPriority?: "high" | "low" | "auto";
+  fallbackTitle?: string;
 }>();
 </script>
 
@@ -20,6 +21,7 @@ defineProps<{
     :position="position"
     :loading="loading"
     :fetch-priority="fetchPriority"
+    :fallback-title="fallbackTitle"
     mode="cover"
     alt=""
     aria-hidden="true"

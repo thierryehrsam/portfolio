@@ -210,10 +210,6 @@ async function submitForm(event: Event) {
 
 const { page, onPointerMove, resetParallax } = useMouseParallax("contact");
 
-useHead({
-  title: "Contact – Thierry Ehrsam",
-});
-
 usePortfolioSeo({
   title: "Contact",
   description: "Kontakt zu Thierry Ehrsam.",

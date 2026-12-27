@@ -6,6 +6,18 @@ export default defineNuxtConfig({
     viewTransition: true,
   },
   css: ["~/assets/css/main.css"],
+  routeRules: {
+    "/**": {
+      headers: {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        "Content-Security-Policy":
+          "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      },
+    },
+  },
   runtimeConfig: {
     smtpHost: "mail.infomaniak.com",
     smtpPort: 587,
@@ -45,7 +57,7 @@ export default defineNuxtConfig({
         {
           rel: "icon",
           type: "image/png",
-          sizes: "96x96",
+          sizes: "180x180",
           href: "/favicon.png",
         },
         {

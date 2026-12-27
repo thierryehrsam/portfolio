@@ -1039,4 +1039,9 @@ usePortfolioSeo({
     transition: none;
   }
 }
+
+button[type="submit"]:focus-visible {
+  outline: 2px solid var(--contact-form-text);
+  outline-offset: 4px;
+}
 </style>

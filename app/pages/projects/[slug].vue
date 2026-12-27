@@ -555,7 +555,7 @@ function scrollToContent() {
    DESKTOP MINIMAP SPACE
    ========================= */
 
-@media (min-width: 1200px) {
+@media (min-width: 800px) {
   .project-content {
     --side-space: calc(
       var(--page-padding) + var(--project-minimap-width) +

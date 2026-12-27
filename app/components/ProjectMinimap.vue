@@ -528,7 +528,7 @@ onBeforeUnmount(() => {
   transition-delay: 0s;
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 800px) {
   .project-minimap {
     display: block;
   }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Project } from "~/data/projects";
+import { getSmallImageSrc } from "~/utils/portfolioImages";
 
 const props = defineProps<{
   project: Project;
@@ -159,15 +160,20 @@ function measureLayout() {
     if (!element) return;
 
     if (block.type === "image") {
-      addTile(element, id, block.src, block.alt || `Bild ${index + 1}`);
+      addTile(
+        element,
+        id,
+        getSmallImageSrc(block.src),
+        block.alt || `Bild ${index + 1}`,
+      );
     }
 
     if (block.type === "youtube") {
-      const thumbnail = `https://i.ytimg.com/vi/${encodeURIComponent(
-        block.videoId,
-      )}/hqdefault.jpg`;
+      const poster =
+        getSmallImageSrc(block.poster) ||
+        getSmallImageSrc(props.project.thumbnail);
 
-      addTile(element, id, thumbnail, `YouTube-Video ${index + 1}`, true);
+      addTile(element, id, poster, `YouTube-Video ${index + 1}`, true);
     }
   });
 
@@ -339,18 +345,6 @@ function handleKeydown(event: KeyboardEvent) {
 function hideFailedThumbnail(event: Event) {
   const image = event.currentTarget as HTMLImageElement;
 
-  const fallback = props.project.hero || props.project.thumbnail;
-
-  if (
-    image.getAttribute("src")?.startsWith("https://i.ytimg.com/") &&
-    fallback &&
-    image.dataset.fallbackUsed !== "true"
-  ) {
-    image.dataset.fallbackUsed = "true";
-    image.src = fallback;
-    return;
-  }
-
   image.style.visibility = "hidden";
 }
 
@@ -455,6 +449,7 @@ onBeforeUnmount(() => {
           :src="tile.src"
           alt=""
           decoding="async"
+          draggable="false"
           @error="hideFailedThumbnail"
         />
 

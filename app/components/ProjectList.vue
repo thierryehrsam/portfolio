@@ -332,6 +332,7 @@ onBeforeUnmount(() => {
           <ProjectThumbnail
             :src="previewProject.thumbnail"
             :placeholder="previewProject.placeholder"
+            sizes="clamp(150px, 17.5vw, 295px)"
           />
         </div>
       </Transition>

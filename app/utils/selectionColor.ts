@@ -1,3 +1,5 @@
+import { resolvePortfolioImage } from "~/utils/portfolioImages";
+
 type RGB = {
   r: number;
   g: number;
@@ -47,9 +49,13 @@ function getReadableTextColor(color: RGB): string {
    ========================= */
 
 export async function getSelectionColors(src: string) {
+  const asset = resolvePortfolioImage(src);
+
+  if (!asset) return null;
+
   const image = new Image();
 
-  image.src = src;
+  image.src = asset.blurDataUrl ?? asset.src;
 
   await image.decode();
 

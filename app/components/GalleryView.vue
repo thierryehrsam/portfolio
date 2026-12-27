@@ -557,6 +557,7 @@ onBeforeUnmount(() => {
             :placeholder="slot.project.placeholder"
             :loading="slot.distance < 2.8 ? 'eager' : 'lazy'"
             :fetch-priority="slot.distance < 0.5 ? 'high' : 'auto'"
+            sizes="(max-width: 767px) calc(100vw - 40px), 48vw"
           />
         </div>
       </NuxtLink>
@@ -582,6 +583,7 @@ onBeforeUnmount(() => {
           :placeholder="project.placeholder"
           :loading="index < 2 ? 'eager' : 'lazy'"
           :fetch-priority="index === 0 ? 'high' : 'auto'"
+          sizes="(max-width: 767px) calc(100vw - 40px), 48vw"
         />
       </NuxtLink>
     </div>

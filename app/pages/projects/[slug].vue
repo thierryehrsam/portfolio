@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { projects } from "~/data/projects";
 import { getSelectionColors } from "~/utils/selectionColor";
+import { resolvePortfolioImage } from "~/utils/portfolioImages";
 
 /* =========================
    PROJECT DATA
@@ -37,6 +38,23 @@ const heroStyle = computed(() => ({
 
   "--project-hero-image-position": project.value.heroImagePosition ?? "center",
 }));
+
+const heroSizes = computed(() => {
+  const image = resolvePortfolioImage(
+    project.value.hero || project.value.thumbnail,
+  );
+
+  const ratio =
+    image?.width && image?.height ? image.width / image.height : 1.6;
+
+  const mobileFactor = Math.max(1, ratio / 1.6);
+
+  return `
+    (max-width: 767px)
+    calc(${(mobileFactor * 100).toFixed(2)}vw - ${(mobileFactor * 28).toFixed(2)}px),
+    max(100vw, ${(ratio * 100).toFixed(2)}vh)
+  `;
+});
 
 /* =========================
    PROJECT SELECTION COLOR
@@ -164,6 +182,10 @@ function scrollToContent() {
         <ProjectThumbnail
           :src="project.hero || project.thumbnail"
           :placeholder="project.placeholder"
+          :sizes="heroSizes"
+          position="var(--project-hero-image-position, center)"
+          loading="eager"
+          fetch-priority="high"
         />
       </div>
 

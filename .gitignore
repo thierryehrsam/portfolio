@@ -24,4 +24,6 @@ logs
 !.env.example
 
 # Local portfolio media
+/image-sources/
 /public/media/
+/app/generated/image-manifest.json

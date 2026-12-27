@@ -38,10 +38,15 @@ const { page, onPointerMove, resetParallax } = useMouseParallax("about");
       <!-- CENTER COLUMN -->
 
       <div class="about-portrait">
-        <img
+        <OptimizedImage
           v-if="about.portrait && !portraitFailed"
           :src="about.portrait"
           :alt="about.portraitAlt"
+          sizes="clamp(220px, 25vw, 350px)"
+          mode="cover"
+          position="var(--about-portrait-position)"
+          loading="eager"
+          fetch-priority="high"
           class="portrait-image"
           @error="portraitFailed = true"
         />
@@ -196,13 +201,8 @@ const { page, onPointerMove, resetParallax } = useMouseParallax("about");
 }
 
 .portrait-image {
-  display: block;
-
   width: 100%;
   height: 100%;
-
-  object-fit: cover;
-  object-position: var(--about-portrait-position);
 }
 
 .portrait-placeholder {

@@ -37,8 +37,8 @@ export const projects: Project[] = [
     roles: ["Konzeption", "Produktion", "Postproduktion"],
     description:
       "Temporäre Testbeschreibung für Nachhall. Diese Inhalte dienen ausschliesslich zur Überprüfung der Typografie, der Medienabstände und der Scrollnavigation.",
-    thumbnail: "/media/_dummy/nachhall/thumbnail.svg",
-    hero: "/media/_dummy/nachhall/hero.svg",
+    thumbnail: "test/teamfoto",
+    hero: "test/teamfoto",
     placeholder: "linear-gradient(135deg, #162c38, #7ca5a0)",
     heroOverlay: 0.65,
     heroTextColor: "light",

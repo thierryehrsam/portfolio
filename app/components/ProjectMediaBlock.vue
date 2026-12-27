@@ -10,14 +10,15 @@ defineProps<{
   <div class="media-block">
     <!-- IMAGE -->
 
-    <img
+    <OptimizedImage
       v-if="block.type === 'image'"
       :src="block.src"
       :alt="block.alt || ''"
       :width="block.width"
       :height="block.height"
+      sizes="(max-width: 767px) calc(100vw - 28px), (min-width: 1429px) 1000px, 70vw"
       loading="lazy"
-      decoding="async"
+      mode="natural"
       class="media-image"
     />
 
@@ -84,6 +85,9 @@ defineProps<{
 }
 
 .media-youtube iframe {
+  position: absolute;
+  inset: 0;
+
   display: block;
 
   width: 100%;

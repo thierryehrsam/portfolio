@@ -1,15 +1,15 @@
 export const about = {
   title: "About",
 
-  roles: ["Live Communication", "Regie", "Kamera"],
+  roles: ["Live Communication", "Audiovisual Storytelling", "Regie"],
 
   portrait: "about/portrait",
   portraitAlt: "Portrait von Thierry Ehrsam",
 
   description: [
-    "Ich studiere Multimedia Production und entwickle Projekte an der Schnittstelle von Film, Design und Technologie.",
+    "Ich studiere Multimedia Production mit besonderem Interesse an Live Communication und audiovisuellem Storytelling. Bei Produktionen zieht es mich immer wieder in die Regie.",
 
-    "Besonders interessieren mich cineastische Bildwelten, visuelles Storytelling und die Frage, wie Gestaltung Emotionen auslösen kann.",
+    "Ich mag es, Events zu gestalten, Atmosphäre zu schaffen und Emotionen auszulösen. Bei audiovisuellen Produktionen interessieren mich Geschichten, die neue Perspektiven eröffnen oder auf ungewöhnliche Weise erzählt werden.",
   ],
 
   socials: {

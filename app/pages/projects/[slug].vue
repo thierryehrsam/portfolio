@@ -499,6 +499,8 @@ function scrollToContent() {
 
   font-size: var(--project-description-size);
   line-height: 1.5;
+
+  white-space: pre-line;
 }
 
 /* =========================

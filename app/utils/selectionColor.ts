@@ -1,4 +1,5 @@
 import { resolvePortfolioImage } from "~/utils/portfolioImages";
+import { getSmallImageSrc } from "~/utils/portfolioImages";
 
 type RGB = {
   r: number;
@@ -53,9 +54,13 @@ export async function getSelectionColors(src: string) {
 
   if (!asset) return null;
 
+  const imageSrc = getSmallImageSrc(src);
+
+  if (!imageSrc) return null;
+
   const image = new Image();
 
-  image.src = asset.blurDataUrl ?? asset.src;
+  image.src = imageSrc;
 
   await image.decode();
 
@@ -115,13 +120,60 @@ export async function getSelectionColors(src: string) {
 
   /* Find the most common color group */
 
+  /* =========================
+   DOMINANT ACCENT COLOR
+   ========================= */
+
   let dominant: ColorBucket | undefined;
+  let accent: ColorBucket | undefined;
+
+  let bestScore = 0;
+
+  const pixelCount = Array.from(buckets.values()).reduce(
+    (total, bucket) => total + bucket.count,
+    0,
+  );
+
+  const minimumCount = Math.max(3, Math.ceil(pixelCount * 0.01));
 
   for (const bucket of buckets.values()) {
+    // Keep the dominant color as a neutral fallback.
+
     if (!dominant || bucket.count > dominant.count) {
       dominant = bucket;
     }
+
+    // Ignore colors that occur only in small areas.
+
+    if (bucket.count < minimumCount) continue;
+
+    const r = bucket.r / bucket.count;
+    const g = bucket.g / bucket.count;
+    const b = bucket.b / bucket.count;
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+
+    const chroma = max - min;
+    const saturation = max > 0 ? chroma / max : 0;
+
+    // Ignore very dark and nearly neutral colors.
+
+    if (max < 48 || chroma < 25 || saturation < 0.2) {
+      continue;
+    }
+
+    // Prefer frequent and saturated colors.
+
+    const score = bucket.count * (1 + saturation * 2) * (1 + chroma / 255);
+
+    if (score > bestScore) {
+      bestScore = score;
+      accent = bucket;
+    }
   }
+
+  dominant = accent ?? dominant;
 
   if (!dominant) return null;
 
@@ -131,12 +183,55 @@ export async function getSelectionColors(src: string) {
     b: Math.round(dominant.b / dominant.count),
   };
 
-  /* Improve visibility on dark pages */
+  /* =========================
+   ACCENT COLOR ENHANCEMENT
+   ========================= */
 
-  while (getLuminance(color) < 0.14) {
-    color.r = Math.ceil(color.r + (255 - color.r) * 0.1);
-    color.g = Math.ceil(color.g + (255 - color.g) * 0.1);
-    color.b = Math.ceil(color.b + (255 - color.b) * 0.1);
+  if (accent) {
+    const max = Math.max(color.r, color.g, color.b);
+    const min = Math.min(color.r, color.g, color.b);
+    const range = max - min;
+
+    if (range > 0) {
+      // Preserve the original hue.
+
+      const hue = {
+        r: (color.r - min) / range,
+        g: (color.g - min) / range,
+        b: (color.b - min) / range,
+      };
+
+      const saturation = 0.6;
+      let lightness = 0.3;
+
+      function applyColor() {
+        const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+
+        const base = lightness - chroma / 2;
+
+        color.r = Math.round((base + hue.r * chroma) * 255);
+        color.g = Math.round((base + hue.g * chroma) * 255);
+        color.b = Math.round((base + hue.b * chroma) * 255);
+      }
+
+      applyColor();
+
+      // Increase brightness without reducing saturation.
+
+      while (getLuminance(color) < 0.14 && lightness < 0.75) {
+        lightness = Math.min(0.75, lightness + 0.025);
+
+        applyColor();
+      }
+    }
+  } else {
+    // Keep neutral colors for monochrome images.
+
+    while (getLuminance(color) < 0.14) {
+      color.r = Math.ceil(color.r + (255 - color.r) * 0.1);
+      color.g = Math.ceil(color.g + (255 - color.g) * 0.1);
+      color.b = Math.ceil(color.b + (255 - color.b) * 0.1);
+    }
   }
 
   return {

@@ -2,6 +2,12 @@
 import { projects } from "~/data/projects";
 import { readCssNumber } from "~/utils/readCssNumber";
 
+const desktopProjects = [
+  ...projects.slice(0, 2),
+  ...projects.slice(3),
+  ...projects.slice(2, 3),
+];
+
 /* =========================
    STATE
    ========================= */
@@ -79,12 +85,12 @@ function getWarp(offset: number) {
 }
 
 const slots = computed(() => {
-  if (!projects.length) return [];
+  if (!desktopProjects.length) return [];
 
   const center = Math.floor(position.value);
 
   const indices =
-    projects.length === 1
+    desktopProjects.length === 1
       ? [0]
       : Array.from({ length: 7 }, (_, i) => center + i - 3);
 
@@ -94,7 +100,7 @@ const slots = computed(() => {
 
     return {
       key: index,
-      project: projects[modulo(index, projects.length)]!,
+      project: desktopProjects[modulo(index, desktopProjects.length)]!,
       distance,
       style: {
         "--offset": offset,
@@ -180,7 +186,7 @@ function startAnimation() {
 }
 
 function moveBy(amount: number) {
-  if (projects.length < 2) return;
+  if (desktopProjects.length < 2) return;
 
   clearSnapTimer();
   wheelMovement = 0;
@@ -261,7 +267,7 @@ function onWheel(event: WheelEvent) {
 
   // Do not interfere with browser zoom.
   if (event.ctrlKey || event.metaKey) return;
-  if (projects.length < 2) return;
+  if (desktopProjects.length < 2) return;
 
   event.preventDefault();
 
@@ -358,7 +364,7 @@ function onPointerDown(event: PointerEvent) {
   if (!desktopQuery?.matches) return;
   if (event.pointerType !== "mouse") return;
   if (event.button !== 0) return;
-  if (projects.length < 2) return;
+  if (desktopProjects.length < 2) return;
   if (pointerId !== null) return;
 
   pointerId = event.pointerId;

@@ -230,9 +230,30 @@ function scrollToContent() {
       <!-- Project information -->
 
       <div class="project-hero-content">
-        <h1 class="project-title">
-          {{ project.title }}
-        </h1>
+        <div class="project-title-group">
+          <div v-if="project.award" class="project-award">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="8" r="5" />
+              <path d="m8 11-3 10 7-3 7 3-3-10" />
+            </svg>
+
+            <span>{{ project.award }}</span>
+          </div>
+
+          <h1 class="project-title">
+            {{ project.title }}
+          </h1>
+        </div>
 
         <!-- Project metadata -->
 
@@ -417,6 +438,48 @@ function scrollToContent() {
   gap: var(--project-hero-content-gap);
 
   width: 100%;
+}
+
+/* =========================
+   PROJECT AWARD
+   ========================= */
+
+.project-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.project-award {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  color: #e6c990;
+
+  font-size: clamp(12px, 1.2vw, 15px);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+
+.project-award svg {
+  flex-shrink: 0;
+}
+
+.project-award span {
+  white-space: pre-line;
+}
+
+@media (min-width: 768px) {
+  .project-hero.is-dark-hero .project-award {
+    color: #73531e;
+  }
 }
 
 .project-title {

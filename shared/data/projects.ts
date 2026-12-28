@@ -43,6 +43,7 @@ export interface Project {
   seoTitle?: string;
   seoDescription?: string;
   socialImage?: string;
+  award?: string;
 }
 
 /* =========================
@@ -55,7 +56,10 @@ export const projects: Project[] = [
     title: "Nachhall",
     year: 2026,
     roles: ["Regie", "Licht", "Webentwicklung"],
-    description: "",
+    award:
+      "Multimedia Award 2026:\nGewinner in der Kategorie «Special Projects»",
+    description:
+      "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.",
     link: "https://nachhall-film.ch/",
 
     thumbnail: "nachhall/thumbnail",
@@ -86,7 +90,8 @@ export const projects: Project[] = [
     title: "Multimedia Award",
     year: 2026,
     roles: ["Showplanung", "Produktionsleitung"],
-    description: "",
+    description:
+      "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.",
     link: "https://www.multimedia-award.ch/",
 
     thumbnail: "multimedia-award/thumbnail",
@@ -131,7 +136,7 @@ export const projects: Project[] = [
     placeholder: "linear-gradient(135deg, #683221, #e9ad63)",
 
     heroOverlay: 0,
-    heroTextColor: "dark",
+    heroTextColor: "light",
     heroImagePosition: "center",
 
     seoDescription: "",
@@ -156,7 +161,8 @@ export const projects: Project[] = [
     title: "Bärnhunt 2025",
     year: 2025,
     roles: ["Konzeption", "Postproduktion"],
-    description: "",
+    description:
+      "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.",
     link: "https://baernhunt.thierryehrsam.ch/",
 
     thumbnail: "baernhunt-2025/thumbnail",
@@ -247,14 +253,15 @@ export const projects: Project[] = [
     title: "Alternate Realities",
     year: 2025,
     roles: ["3D-Animation"],
-    description: "",
+    description:
+      "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.",
 
     thumbnail: "alternate-realities/thumbnail",
     hero: "alternate-realities/hero",
     placeholder: "linear-gradient(135deg, #dce7e9, #f4e8db)",
 
     heroOverlay: 0,
-    heroTextColor: "dark",
+    heroTextColor: "light",
     heroImagePosition: "center",
 
     seoDescription: "",

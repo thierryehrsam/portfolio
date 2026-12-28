@@ -55,7 +55,10 @@ usePortfolioSeo({
 
   description: () => project.value.seoDescription ?? project.value.description,
 
-  image: () => project.value.socialImage,
+  image: () =>
+    project.value.socialImage ||
+    resolvePortfolioImage(project.value.hero || project.value.thumbnail)
+      ?.socialImage,
 });
 
 /* =========================
@@ -99,14 +102,18 @@ const heroSizes = computed(() => {
 const selectionStyle = ref<Record<string, string>>({});
 
 watch(
-  () => project.value.hero || project.value.thumbnail,
+  () =>
+    [
+      project.value.hero || project.value.thumbnail,
+      project.value.selectionColor,
+    ] as const,
 
-  async (src, _previousSrc, onCleanup) => {
+  async ([src, manualColor], _previous, onCleanup) => {
     if (!import.meta.client) return;
 
     selectionStyle.value = {};
 
-    if (!src) return;
+    if (!src && !manualColor) return;
 
     let cancelled = false;
 
@@ -115,7 +122,7 @@ watch(
     });
 
     try {
-      const colors = await getSelectionColors(src);
+      const colors = await getSelectionColors(src, manualColor);
 
       if (!colors || cancelled) return;
 
@@ -124,8 +131,7 @@ watch(
         "--selection-text": colors.text,
       };
     } catch {
-      // Keep the default selection colors
-      // if the image cannot be analyzed.
+      // Keep the default selection colors.
     }
   },
 
@@ -258,7 +264,7 @@ function scrollToContent() {
         <!-- Project metadata -->
 
         <div class="project-metadata">
-          <span v-if="project.roles.length" class="project-pill">
+          <span v-if="project.roles.length" class="project-pill project-roles">
             {{ project.roles.join(" / ") }}
           </span>
 
@@ -271,25 +277,27 @@ function scrollToContent() {
             :href="project.link"
             target="_blank"
             rel="noopener noreferrer"
-            class="project-external-link"
+            class="project-external-link radial-hover"
             aria-label="Projekt in neuem Tab öffnen"
             title="Zum Projekt"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
+            <span
+              v-for="layer in ['base', 'hover']"
+              :key="layer"
+              class="project-external-link-layer"
+              :class="{ 'radial-hover-fill': layer === 'hover' }"
               aria-hidden="true"
             >
-              <path
-                d="M3 13L13 3M3 3H13V13"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M3 13L13 3M3 3H13V13"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
           </a>
         </div>
 
@@ -339,7 +347,11 @@ function scrollToContent() {
         :key="`${project.slug}-${index}`"
         class="project-media-block"
       >
-        <ProjectMediaBlock :block="block" @error="hideMediaBlock(index)" />
+        <ProjectMediaBlock
+          :block="block"
+          :project-title="project.title"
+          @error="hideMediaBlock(index)"
+        />
       </div>
     </section>
 
@@ -421,7 +433,13 @@ function scrollToContent() {
   position: absolute;
   inset: 0;
 
-  background: var(--project-hero-overlay);
+  background: linear-gradient(
+    to bottom,
+    rgba(24, 24, 24, calc(var(--project-hero-shade, 0.65) * 0.35)) 0%,
+    transparent 30%,
+    rgba(24, 24, 24, calc(var(--project-hero-shade, 0.65) * 0.2)) 50%,
+    rgba(24, 24, 24, var(--project-hero-shade, 0.65)) 100%
+  );
 
   z-index: -1;
 }
@@ -562,10 +580,23 @@ function scrollToContent() {
 
   background: var(--color-light);
   color: var(--color-dark);
+}
 
-  transition:
-    opacity var(--duration-fast) var(--ease-smooth),
-    transform var(--duration-fast) var(--ease-smooth);
+.project-external-link-layer {
+  grid-area: 1 / 1;
+
+  display: grid;
+  place-items: center;
+
+  width: 100%;
+  height: 100%;
+
+  border-radius: inherit;
+}
+
+.project-external-link-layer.radial-hover-fill {
+  background: var(--selection-background);
+  color: var(--selection-text);
 }
 
 /* =========================
@@ -587,11 +618,6 @@ function scrollToContent() {
 }
 
 @media (hover: hover) {
-  .project-external-link:hover {
-    opacity: var(--nav-hover-opacity);
-    transform: translateY(-2px);
-  }
-
   .scroll-down:hover {
     opacity: var(--nav-hover-opacity);
   }
@@ -694,9 +720,56 @@ function scrollToContent() {
   }
 
   .project-hero-content {
-    order: 0;
+    display: contents;
+  }
 
-    padding-inline: var(--page-padding);
+  .project-title-group,
+  .project-metadata,
+  .project-description {
+    width: calc(100% - var(--page-padding) * 2);
+
+    margin-inline: var(--page-padding);
+  }
+
+  .project-title-group {
+    order: 0;
+  }
+
+  .project-metadata {
+    order: 2;
+
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+
+    align-items: center;
+    gap: 8px;
+  }
+
+  .project-external-link {
+    justify-self: start;
+  }
+
+  .project-description {
+    order: 3;
+  }
+
+  .project-roles {
+    display: block;
+
+    grid-column: 1 / -1;
+    min-width: 0;
+
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+
+    font-size: 14px;
+    line-height: 1.45;
   }
 
   .project-title {

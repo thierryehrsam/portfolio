@@ -212,7 +212,8 @@ const { page, onPointerMove, resetParallax } = useMouseParallax("contact");
 
 usePortfolioSeo({
   title: "Contact",
-  description: "Kontakt zu Thierry Ehrsam.",
+  description:
+    "Kontakt zu Thierry Ehrsam für gemeinsame Projekte, Ideen und Anfragen rund um Live Communication, Film und Regie.",
 });
 </script>
 

@@ -366,7 +366,7 @@ onBeforeUnmount(() => {
 
 usePortfolioSeo({
   description:
-    "Thierry Ehrsam: Multimedia Production, Film und Live Communication.",
+    "Projekte von Thierry Ehrsam aus den Bereichen Live Communication, audiovisuelles Storytelling und Regie.",
 });
 usePortfolioSchema("website");
 </script>

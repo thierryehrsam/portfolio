@@ -143,20 +143,20 @@ video {
 
   border-radius: inherit;
 
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-
-  mask-image: linear-gradient(
-    to bottom,
-    black 0%,
-    black var(--glass-peak),
-    transparent 100%
-  );
+  -webkit-backdrop-filter: blur(var(--glass-blur, 20px));
+  backdrop-filter: blur(var(--glass-blur, 20px));
 
   -webkit-mask-image: linear-gradient(
     to bottom,
     black 0%,
-    black var(--glass-peak),
+    black var(--glass-peak, 65%),
+    transparent 100%
+  );
+
+  mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black var(--glass-peak, 65%),
     transparent 100%
   );
 }
@@ -172,6 +172,40 @@ video {
 @media (max-width: 767px) {
   .site-header.glass-header-mobile::before {
     display: block;
+  }
+}
+
+/* =========================
+   RADIAL LINK HOVER
+   ========================= */
+
+.radial-hover > .radial-hover-fill {
+  pointer-events: none;
+
+  clip-path: circle(0% at 50% 50%);
+
+  transition: clip-path var(--link-hover-duration) var(--link-hover-ease);
+}
+
+@media (hover: hover) {
+  .radial-hover:hover > .radial-hover-fill {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+
+.radial-hover:focus-visible > .radial-hover-fill {
+  clip-path: circle(75% at 50% 50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radial-hover > .radial-hover-fill {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .radial-hover > .radial-hover-fill {
+    display: none;
   }
 }
 

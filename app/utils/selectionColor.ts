@@ -49,7 +49,26 @@ function getReadableTextColor(color: RGB): string {
    DOMINANT COLOR
    ========================= */
 
-export async function getSelectionColors(src: string) {
+export async function getSelectionColors(src: string, manualColor?: string) {
+  /* Manual color override */
+
+  const customColor = manualColor?.trim();
+
+  if (customColor && /^#[0-9a-f]{6}$/i.test(customColor)) {
+    const color: RGB = {
+      r: parseInt(customColor.slice(1, 3), 16),
+      g: parseInt(customColor.slice(3, 5), 16),
+      b: parseInt(customColor.slice(5, 7), 16),
+    };
+
+    return {
+      background: customColor,
+      text: getReadableTextColor(color),
+    };
+  }
+
+  /* Automatic color detection */
+
   const asset = resolvePortfolioImage(src);
 
   if (!asset) return null;

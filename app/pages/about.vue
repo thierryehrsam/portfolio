@@ -8,7 +8,7 @@ const { page, onPointerMove, resetParallax } = useMouseParallax("about");
 usePortfolioSeo({
   title: "About",
   description:
-    "Über Thierry Ehrsam und seine Arbeit im Bereich Multimedia Production.",
+    "Ich bin Thierry Ehrsam, studiere Multimedia Production und interessiere mich besonders für Live Communication, audiovisuelles Storytelling und Regie.",
 });
 usePortfolioSchema("profile");
 </script>

@@ -3,6 +3,7 @@ import type { ProjectContent } from "~/data/projects";
 
 defineProps<{
   block: ProjectContent;
+  projectTitle: string;
 }>();
 
 const emit = defineEmits<{
@@ -36,7 +37,7 @@ const mediaSizes =
       <iframe
         v-if="block.videoId"
         :src="`https://www.youtube-nocookie.com/embed/${block.videoId}`"
-        title="YouTube-Video"
+        :title="block.title || `${projectTitle} – YouTube-Video`"
         loading="lazy"
         referrerpolicy="strict-origin-when-cross-origin"
         allow="

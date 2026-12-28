@@ -23,6 +23,7 @@ export type ProjectContent =
       type: "youtube";
       videoId: string;
       poster?: string;
+      title?: string;
     }
   | ProjectLoopContent;
 
@@ -44,6 +45,7 @@ export interface Project {
   seoDescription?: string;
   socialImage?: string;
   award?: string;
+  selectionColor?: string;
 }
 
 /* =========================
@@ -69,6 +71,8 @@ export const projects: Project[] = [
     heroOverlay: 0.65,
     heroTextColor: "light",
     heroImagePosition: "center",
+
+    selectionColor: "#A30D21",
 
     seoDescription:
       "Ein interaktiver Kurzfilm über Verlust, Schuldgefühle und Trauer. Co-Regie, Lichtgestaltung und Webentwicklung.",
@@ -210,7 +214,7 @@ export const projects: Project[] = [
     hero: "wir-sind-curry/hero",
     placeholder: "linear-gradient(135deg, #683221, #e9ad63)",
 
-    heroOverlay: 0.65,
+    heroOverlay: 1,
     heroTextColor: "light",
     heroImagePosition: "center",
 
@@ -304,7 +308,7 @@ export const projects: Project[] = [
     hero: "livestream/hero",
     placeholder: "linear-gradient(135deg, #192e4e, #7196c1)",
 
-    heroOverlay: 0.65,
+    heroOverlay: 3,
     heroTextColor: "light",
     heroImagePosition: "center",
 

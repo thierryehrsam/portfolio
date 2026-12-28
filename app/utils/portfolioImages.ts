@@ -18,6 +18,7 @@ type GeneratedImage = {
   height: number;
   blurDataUrl: string;
   variants: ImageVariant[];
+  socialImage?: string;
 };
 
 type PortfolioImage = {
@@ -27,6 +28,7 @@ type PortfolioImage = {
   blurDataUrl?: string;
   srcset?: string;
   variants: ImageVariant[];
+  socialImage?: string;
 };
 
 const manifest = imageManifest as Record<string, GeneratedImage>;

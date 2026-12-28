@@ -184,6 +184,39 @@ async function processImage(folder, file, previousManifest) {
     .digest("hex")
     .slice(0, 16);
 
+  /* =========================
+   SOCIAL MEDIA IMAGE
+   ========================= */
+
+  let socialImage;
+
+  if (name === "hero") {
+    const filename = `hero-social-v1-${hash}.jpg`;
+
+    const socialOutput = path.join(outputFolder, filename);
+
+    if (!(await fileExists(socialOutput))) {
+      await sharp(input, {
+        autoOrient: true,
+      })
+        .resize({
+          width: 1200,
+          height: 630,
+          fit: "cover",
+          position: "centre",
+        })
+        .flatten({
+          background: "#181818",
+        })
+        .jpeg({
+          quality: 85,
+        })
+        .toFile(socialOutput);
+    }
+
+    socialImage = `${publicPath}/${folder}/${filename}`;
+  }
+
   function getFilename(width) {
     return `${name}-${width}-${hash}.webp`;
   }
@@ -206,7 +239,13 @@ async function processImage(folder, file, previousManifest) {
   ) {
     console.log(`— ${id}: unchanged`);
 
-    return [id, previous];
+    return [
+      id,
+      {
+        ...previous,
+        socialImage,
+      },
+    ];
   }
 
   const variants = [];
@@ -270,6 +309,8 @@ async function processImage(folder, file, previousManifest) {
       height: largest.height,
 
       blurDataUrl: `data:image/webp;base64,${blur.toString("base64")}`,
+
+      socialImage,
 
       variants,
     },

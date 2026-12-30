@@ -657,8 +657,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
 
-  overflow: hidden;
-  border-radius: var(--gallery-radius);
+  clip-path: inset(1px round var(--gallery-radius));
 
   transform: var(--warp, none);
   transform-origin: center center;

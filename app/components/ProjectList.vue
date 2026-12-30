@@ -429,8 +429,7 @@ onBeforeUnmount(() => {
   width: var(--list-preview-width);
   aspect-ratio: var(--list-preview-ratio);
 
-  border-radius: var(--list-preview-radius);
-  overflow: hidden;
+  clip-path: inset(1px round var(--list-preview-radius));
 
   pointer-events: none;
   opacity: 0;

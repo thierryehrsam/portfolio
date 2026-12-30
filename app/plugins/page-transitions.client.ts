@@ -13,6 +13,11 @@ export default defineNuxtPlugin((nuxtApp) => {
   const router = useRouter();
   const root = document.documentElement;
 
+  const usePageFallback =
+    (/AppleWebKit/i.test(navigator.userAgent) &&
+      !/Chrome|Chromium|Edg|OPR|Android/i.test(navigator.userAgent)) ||
+    typeof document.startViewTransition !== "function";
+
   let pendingClick: NavigationClick | null = null;
   let activeTransition: ViewTransition | null = null;
 
@@ -25,6 +30,60 @@ export default defineNuxtPlugin((nuxtApp) => {
   }
 
   let origin = getCenter();
+
+  let fallbackScroll = 0;
+
+  function getFallbackTransition() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return false;
+    }
+
+    return {
+      name: "page-fallback",
+      mode: "default",
+
+      onBeforeLeave(element: Element) {
+        const page = element as HTMLElement;
+        const rect = page.getBoundingClientRect();
+
+        page.inert = true;
+        page.style.setProperty("--fallback-page-width", `${rect.width}px`);
+        page.style.setProperty("--fallback-page-left", `${rect.left}px`);
+      },
+
+      onLeave(element: Element) {
+        const page = element as HTMLElement;
+
+        page.scrollTop = fallbackScroll;
+
+        window.scrollTo({
+          top: 0,
+          behavior: "instant",
+        });
+      },
+
+      onAfterLeave(element: Element) {
+        const page = element as HTMLElement;
+
+        page.inert = false;
+        page.style.removeProperty("--fallback-page-width");
+        page.style.removeProperty("--fallback-page-left");
+      },
+
+      onLeaveCancelled(element: Element) {
+        const page = element as HTMLElement;
+
+        page.inert = false;
+        page.style.removeProperty("--fallback-page-width");
+        page.style.removeProperty("--fallback-page-left");
+      },
+    } as const;
+  }
+
+  if (usePageFallback) {
+    router.currentRoute.value.meta.viewTransition = false;
+    router.currentRoute.value.meta.pageTransition = getFallbackTransition();
+  }
 
   /* =========================
      HISTORY DIRECTION
@@ -104,6 +163,11 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     pendingClick = null;
 
+    if (usePageFallback) {
+      to.meta.viewTransition = false;
+      to.meta.pageTransition = getFallbackTransition();
+    }
+
     if (to.path === from.path) return;
 
     const currentPosition = getHistoryPosition();
@@ -131,6 +195,15 @@ export default defineNuxtPlugin((nuxtApp) => {
           ...getCenter(),
           back: historyBack,
         };
+
+    if (usePageFallback) {
+      fallbackScroll = window.scrollY;
+
+      root.dataset.pageFallback = origin.back ? "close" : "open";
+
+      root.style.setProperty("--page-transition-x", `${origin.x}px`);
+      root.style.setProperty("--page-transition-y", `${origin.y}px`);
+    }
   });
 
   const removeAfterEach = router.afterEach((_to, _from, failure) => {
@@ -146,6 +219,11 @@ export default defineNuxtPlugin((nuxtApp) => {
   const removeTransitionHook = nuxtApp.hook(
     "page:view-transition:start",
     (transition) => {
+      if (usePageFallback) {
+        transition.skipTransition();
+        return;
+      }
+
       activeTransition = transition;
 
       root.dataset.pageTransition = origin.back ? "close" : "open";

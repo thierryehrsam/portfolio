@@ -5,7 +5,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="wordmark">
+  <span class="wordmark">
     <span class="wordmark-desktop">
       Thierry<br />
       Ehrsam
@@ -14,7 +14,7 @@ defineProps<{
     <span class="wordmark-mobile" :class="{ 'is-full-name': fullNameMobile }">
       {{ fullNameMobile ? "Thierry Ehrsam" : "TE" }}
     </span>
-  </div>
+  </span>
 </template>
 
 <style scoped>
@@ -24,6 +24,7 @@ defineProps<{
   font-weight: var(--font-weight-semibold);
   line-height: 0.9;
   letter-spacing: -0.04em;
+  display: block;
 }
 
 .wordmark-mobile {

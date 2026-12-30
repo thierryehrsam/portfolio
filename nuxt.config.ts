@@ -28,7 +28,7 @@ export default defineNuxtConfig({
     public: {
       siteUrl: "https://thierryehrsam.ch",
       siteIndexable: false,
-      siteSocialImage: "",
+      siteSocialImage: "/social/portfolio.jpg",
     },
   },
   app: {

@@ -366,15 +366,17 @@ onBeforeUnmount(() => {
 
 usePortfolioSeo({
   description:
-    "Projekte von Thierry Ehrsam aus den Bereichen Live Communication, audiovisuelles Storytelling und Regie.",
+    "Thierry Ehrsam: Multimedia Production, Film und Live Communication.",
 });
 usePortfolioSchema("website");
 </script>
 
 <template>
   <main class="home">
-    <SiteHeader class="home-header glass-header-mobile" />
-
+    <SiteHeader
+      class="home-header glass-header-mobile"
+      @show-gallery="switchView('gallery')"
+    />
     <div class="home-content" :class="{ 'is-switching': isSwitching }">
       <!-- GALLERY LAYER -->
 

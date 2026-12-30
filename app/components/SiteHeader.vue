@@ -9,6 +9,9 @@ withDefaults(
 );
 
 const router = useRouter();
+const emit = defineEmits<{
+  "show-gallery": [];
+}>();
 
 function goBack() {
   const previousPage = window.history.state?.back;
@@ -23,8 +26,16 @@ function goBack() {
 
 <template>
   <header class="site-header">
-    <SiteWordmark v-if="mode === 'home'" full-name-mobile />
-
+    <h1 v-if="mode === 'home'" class="site-heading" aria-label="Thierry Ehrsam">
+      <button
+        type="button"
+        class="wordmark-button"
+        aria-label="Thierry Ehrsam – zur Galerie"
+        @click="emit('show-gallery')"
+      >
+        <SiteWordmark full-name-mobile />
+      </button>
+    </h1>
     <NuxtLink v-else to="/" data-page-back aria-label="Zur Startseite">
       <SiteWordmark full-name-mobile />
     </NuxtLink>
@@ -48,6 +59,32 @@ function goBack() {
 </template>
 
 <style scoped>
+.site-heading {
+  margin: 0;
+  font: inherit;
+}
+
+.wordmark-button {
+  display: block;
+
+  appearance: none;
+
+  padding: 0;
+  border: 0;
+  background: none;
+
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.wordmark-button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 5px;
+}
+
 .site-header {
   position: relative;
 

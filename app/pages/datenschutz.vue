@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { legal } from "~/data/legal";
 
-useSeoMeta({
-  title: "Datenschutz – Thierry Ehrsam",
-});
-
 usePortfolioSeo({
   title: "Datenschutz",
   description:
@@ -146,6 +142,18 @@ usePortfolioSeo({
       <p>
         Bei der Nutzung externer Links, beispielsweise zu YouTube oder LinkedIn,
         gelten die Datenschutzbestimmungen der jeweiligen Anbieter.
+      </p>
+
+      <p>
+        Im Sitzungsspeicher des Browsers wird gespeichert, ob die Startanimation
+        bereits angezeigt wurde. Diese Information dient ausschliesslich der
+        Darstellung der Website und wird nicht für Analyse- oder Werbezwecke
+        verwendet.
+      </p>
+
+      <p>
+        Du kannst die Speicherung von Website-Daten über die Einstellungen
+        deines Browsers einschränken oder gespeicherte Daten löschen.
       </p>
     </section>
 

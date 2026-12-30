@@ -368,7 +368,7 @@ export const projects: Project[] = [
     content: [
       {
         type: "youtube",
-        videoId: "",
+        videoId: "I6tzlMXefu8",
         poster: "fracture/fracture",
       },
       {

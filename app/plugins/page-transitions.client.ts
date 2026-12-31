@@ -19,6 +19,12 @@ export default defineNuxtPlugin((nuxtApp) => {
     typeof document.startViewTransition !== "function";
 
   let pendingClick: NavigationClick | null = null;
+  let pendingTouch: {
+    x: number;
+    y: number;
+    time: number;
+    element: Element;
+  } | null = null;
   let activeTransition: ViewTransition | null = null;
 
   function getCenter(): TransitionOrigin {
@@ -101,7 +107,32 @@ export default defineNuxtPlugin((nuxtApp) => {
      CLICK POSITION
      ========================= */
 
+  function clearPendingTouch() {
+    pendingTouch = null;
+  }
+
+  function captureTouchPosition(event: PointerEvent) {
+    clearPendingTouch();
+
+    if (event.pointerType !== "touch" || !event.isPrimary) return;
+    if (!(event.target instanceof Element)) return;
+
+    const element = event.target.closest("a[href], button");
+
+    if (!element) return;
+
+    pendingTouch = {
+      x: event.clientX,
+      y: event.clientY,
+      time: performance.now(),
+      element,
+    };
+  }
+
   function captureClick(event: MouseEvent) {
+    const touch = pendingTouch;
+    clearPendingTouch();
+
     if (
       event.button !== 0 ||
       event.ctrlKey ||
@@ -138,10 +169,24 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     const rect = element.getBoundingClientRect();
 
-    // Keyboard navigation uses the element's center.
-    const x = event.detail === 0 ? rect.left + rect.width / 2 : event.clientX;
+    const validTouch =
+      touch &&
+      touch.element === element &&
+      performance.now() - touch.time < 800 &&
+      (event.detail > 0 ||
+        ("pointerType" in event && event.pointerType === "touch"))
+        ? touch
+        : null;
 
-    const y = event.detail === 0 ? rect.top + rect.height / 2 : event.clientY;
+    // Prefer actual touch coordinates, otherwise use click
+    // coordinates or the element's center for keyboard navigation.
+    const x =
+      validTouch?.x ??
+      (event.detail === 0 ? rect.left + rect.width / 2 : event.clientX);
+
+    const y =
+      validTouch?.y ??
+      (event.detail === 0 ? rect.top + rect.height / 2 : event.clientY);
 
     pendingClick = {
       x,
@@ -152,8 +197,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     };
   }
 
+  document.addEventListener("pointerdown", clearPendingTouch, true);
+  document.addEventListener("pointerup", captureTouchPosition, true);
+  document.addEventListener("pointercancel", clearPendingTouch, true);
   document.addEventListener("click", captureClick, true);
-
   /* =========================
      ROUTE NAVIGATION
      ========================= */
@@ -253,6 +300,9 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   if (import.meta.hot) {
     import.meta.hot.dispose(() => {
+      document.removeEventListener("pointerdown", clearPendingTouch, true);
+      document.removeEventListener("pointerup", captureTouchPosition, true);
+      document.removeEventListener("pointercancel", clearPendingTouch, true);
       document.removeEventListener("click", captureClick, true);
 
       removeBeforeEach();

@@ -265,7 +265,12 @@ function scrollToContent() {
 
         <div class="project-metadata">
           <span v-if="project.roles.length" class="project-pill project-roles">
-            {{ project.roles.join(" / ") }}
+            <span class="project-roles-content">
+              <template v-for="(role, index) in project.roles" :key="index">
+                <span v-if="index" class="project-role-separator"> / </span>
+                <span class="project-role">{{ role }}</span>
+              </template>
+            </span>
           </span>
 
           <span v-if="project.year" class="project-pill">
@@ -563,6 +568,10 @@ function scrollToContent() {
   line-height: 1.25;
 }
 
+.project-role-separator {
+  white-space: pre;
+}
+
 /* =========================
    EXTERNAL PROJECT LINK
    ========================= */
@@ -767,9 +776,34 @@ function scrollToContent() {
 
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
 
-    font-size: 14px;
-    line-height: 1.45;
+  .project-roles-content {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .project-role {
+    min-width: 0;
+    max-width: 100%;
+
+    padding: 5px 10px;
+
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+
+    border-radius: var(--project-pill-radius);
+
+    font-size: 13px;
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+  }
+
+  .project-role-separator {
+    display: none;
   }
 
   .project-title {

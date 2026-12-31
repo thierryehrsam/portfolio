@@ -15,6 +15,7 @@ export default defineNuxtConfig({
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
         "Content-Security-Policy":
           "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+        "Strict-Transport-Security": "max-age=16000000",
       },
     },
   },
